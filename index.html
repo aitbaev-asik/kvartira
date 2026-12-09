@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дизайн квартиры</title>
+<meta name="claude:search" content="Интерактивный 3D-дизайн-проект трёхкомнатной квартиры в пяти цветовых палитрах и трёх комплектах мебели (мягкий модерн, японди, неоклассика), которые сочетаются между собой. Модель с мебелью, светом и цветами стен, которую можно вращать и осматривать по комнатам изнутри на 360 градусов. Переключатели дня и вечера, среза стен и цвета пола, панель с палитрой красок, люстрами и решениями по кухне, ванной, прихожей и балкону. Похоже на дизайн-альбом студии интерьера или 3D-планировщик квартиры.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm studio presentation for a family renovation
+   IDEA the designer's project album: the 3D model on the table, five palettes × three furniture sets to compare, room cards with paint chips
+   PICTURE the live 3D apartment, fly into each room, look around 360°, evening light shows the chandeliers
+   COLOUR warm cashmere ground, ink-blue text; each variant brings its own palette into the model and chips
+   TYPE Manrope 800 titles + Manrope text
+   LAYOUT laptop: header (title, variants, rooms) / model | 400px album panel; phone: header rows, model 62svh, panel below */
+:root{color-scheme:light dark;--bg:light-dark(#EFE9E0,#171B21);--card:light-dark(#FBF8F3,#1F242C);--ink:light-dark(#232C36,#EEE7DC);--mut:light-dark(#675F55,#A9A195);--line:light-dark(#DDD4C7,#333A45);--acc:light-dark(#3F4D5E,#B9C3A6);--accInk:light-dark(#FFFFFF,#161A20);--stage:light-dark(#E6DFD4,#1C2128);--terra:#B8785A}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font-family:inherit}
+button:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px 20px;padding:12px max(16px,2vw);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top .meta{margin:4px 0 0;color:var(--mut);font-size:14px}
+.pick{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.grp{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.grp>small{flex:none;font-size:12px;font-weight:700;color:var(--mut)}
+.vars{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.lt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--acc);color:var(--accInk);font-size:12px;font-weight:800}
+.vars::-webkit-scrollbar,.rooms::-webkit-scrollbar{display:none}
+.vars button{flex:none;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.vars button:hover{border-color:var(--acc)}
+.vars button[aria-pressed=true],.vcard[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dots{display:inline-flex;padding-left:5px;flex:none}
+.dots i{width:16px;height:16px;border-radius:50%;margin-left:-5px;border:2px solid var(--card);box-sizing:content-box}
+.rooms{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.rooms button{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.rooms button:hover{border-color:var(--acc)}
+.rooms button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+.stage{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mut);font-weight:600}
+.hint{position:absolute;top:10px;left:12px;right:12px;margin:0;font-size:13px;color:var(--mut);pointer-events:none;text-shadow:0 1px 0 color-mix(in srgb,var(--stage) 70%,transparent)}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;border:0;border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;line-height:1.2;box-shadow:0 2px 8px rgb(0 0 0/.12);cursor:pointer;white-space:nowrap;text-align:left}
+.tag small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.tag.pin{background:var(--terra);color:#fff}
+.tag.pin small{color:#fff}
+.ctrls{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.seg{pointer-events:auto;display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:12px;padding:3px;backdrop-filter:blur(6px)}
+.seg span{font-size:12px;color:var(--mut);padding:0 6px 0 8px}
+.seg button{min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.panel{overflow-y:auto;border-left:1px solid var(--line);background:var(--card);padding:22px 24px 44px}
+.panel h2{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.panel .meta{margin:6px 0 0;color:var(--mut);font-size:14px}
+.panel .lead{font-size:17px;margin:14px 0 6px}
+.panel h3{font-size:13px;font-weight:700;color:var(--mut);margin:22px 0 8px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin:0 0 7px}
+.chips{display:grid;gap:8px}
+.chip{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:center}
+.sw{width:46px;height:46px;border-radius:10px;border:1px solid rgb(0 0 0/.12)}
+.chip b{display:block;font-size:15px}
+.chip small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.lamp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lamp b{display:block}
+.lamp span{color:var(--mut);font-size:14px}
+.go,.vlist{display:grid;gap:8px}
+.go button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.go button:hover,.vcard:hover{border-color:var(--acc)}
+.go b{font-size:15px}
+.go em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.go span{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:1.4}
+.vcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
+.vcard b{font-size:15px}
+.vcard>span:last-child{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:1.4}
+.note{margin-top:22px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--terra) 12%,transparent);font-size:14px}
+@media(max-width:899px){html,body{height:auto}body{display:block}.app{display:block}.stage{height:min(62svh,560px)}.panel{border-left:0;border-top:1px solid var(--line);padding:20px 16px 40px}.grp{width:100%}.hint{display:none}}
+@media(max-width:520px){.seg span{display:none}.seg button{padding:0 9px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Дизайн квартиры</h1>
+    <p class="meta" id="meta">Трёхкомнатная, 66,6 м² по техпаспорту · потолки 2,50 м</p>
+  </div>
+  <div class="pick">
+    <div class="grp"><small>Цвета</small><div class="vars" id="vars" role="group" aria-label="Цветовая палитра"></div></div>
+    <div class="grp"><small>Мебель</small><div class="vars" id="sets" role="group" aria-label="Комплект мебели"></div></div>
+  </div>
+  <nav class="rooms" id="rooms" aria-label="Комнаты"></nav>
+</header>
+<main class="app">
+  <section class="stage" id="stage" aria-label="3D-модель квартиры">
+    <div class="load" id="load">Загружаю 3D-модель…</div>
+    <p class="hint" id="hint"></p>
+    <div class="tags" id="tags"></div>
+    <div class="ctrls">
+      <div class="seg" data-k="view"><span>Вид</span><button data-v="top">Сверху</button><button data-v="eye">Изнутри</button></div>
+      <div class="seg" data-k="low"><span>Стены</span><button data-v="0">Целиком</button><button data-v="1">Срез</button></div>
+      <div class="seg" data-k="night"><span>Свет</span><button data-v="0">День</button><button data-v="1">Вечер</button></div>
+      <div class="seg" data-k="oak"><span>Пол</span><button data-v="0">Как сейчас</button><button data-v="1">Тёплый дуб</button></div>
+    </div>
+  </section>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script>
+{
+const VARS=[
+{name:'Тёплый минимализм',short:'Тёплый',
+ lead:'Светлые тёплые стены, натуральный дуб и три спокойных акцента: шалфей, глубокий синий и терракота. Латунь в светильниках и фурнитуре.',
+ P:{base:{n:'Тёплый кашемир',hex:'#E6DFD5',code:'≈ NCS S 1005-Y30R',where:'Основной цвет стен во всех комнатах и коридоре. Моющаяся матовая краска, класс 1–2'},
+    white:{n:'Тёплый белый',hex:'#EEEAE3',code:'≈ NCS S 0502-Y',where:'Стены кухни'},
+    accL:{n:'Шалфей',hex:'#9AA38A',code:'≈ NCS S 3010-G50Y',where:'ТВ-стена в зале'},
+    accB:{n:'Глубокий синий',hex:'#3F4D5E',code:'≈ NCS S 6010-R90B',where:'Стена за кроватью в спальне'},
+    accG:{n:'Пыльная терракота',hex:'#C29A85',code:'≈ NCS S 2020-Y60R',where:'Стена за кроватью в гостевой'},
+    wood:{n:'Натуральный дуб',hex:'#C49A6C',code:'шпон или ЛДСП',where:'Мебель, рейки, полки'},
+    front:{n:'Фасады кухни',hex:'#7E8A70',code:'шалфей-олива, матовые',where:'Нижние шкафы; верхние и колонна — тёплый белый'},
+    metal:{n:'Латунь',hex:'#C4A36C',code:'браш',where:'Светильники, ручки, смесители'}},
+ bath:[{n:'Стены',hex:'#D9CDBB',code:'плитка «травертин» 60 × 120 см, матовая'},{n:'Стена за ванной',hex:'#8E9A83',code:'шалфей, «зеллидж» 7,5 × 30 см'},{n:'Пол',hex:'#BDB2A3',code:'тёплый камень 60 × 60 см, нескользкий R10'}],
+ fin:{living:['Диван — букле песочного цвета, подушки терракота и шалфей','Стеллаж, тумба, рейки и стол — натуральный дуб','Шторы — лён песочного цвета, ковёр — шерсть беж'],
+  bedroom:['Изголовье — велюр овсяного цвета','Тумбы и туалетный столик — дуб','Шторы — графитовый блэкаут и белый тюль'],
+  guest:['Изголовье — лён беж','Стол, комод и полки — дуб'],
+  kitchen:['Нижние фасады — шалфей-олива, верхние и колонна — тёплый белый','Столешница — светлый дуб, влагостойкий HPL','Фартук — белая плитка «зеллидж» 7,5 × 15 см, заходит на стену у плиты','Стол — дуб, стулья с мягким сиденьем','Ручки и смеситель — латунь, мойка — тёмный гранит'],
+  bath:['Смесители, душ и полотенцесушитель — латунь браш','Столешница и тумба — дуб под влагостойким лаком'],
+  hall:['Обувница — в цвет стен, верх из дуба','Крючки и ручки — латунь'],
+  balcony:['Пол — кварцвинил под дуб','Торцы — дубовые рейки','Шкафы под окном — в цвет стен, подоконник — дуб']},
+ c:{wall:'#E6DFD5',kWall:'#EEEAE3',accL:'#9AA38A',accB:'#3F4D5E',accG:'#C29A85',wood:'#C49A6C',woodD:'#8E6A47',leg:'#2a2a2a',ctop:'#D7B994',ctopW:1,robe:'#DCD3C5',robeW:0,shoe:'#E2DAD0',shoeW:0,kLow:'#7E8A70',kUp:'#EEE9E1',kUpW:0,sofa:'#D6CBB9',sheen:.35,head:'#CFC3B0',headG:'#D9CDBA',bedding:'#F3EFE8',throw:'#B8785A',p1:'#B8785A',p2:'#8E9A7E',p3:'#3F4D5E',rug:'#CDBFAA',rug2:'#A88E73',curt:'#D9CBB4',curtB:'#585C62',zel:'#F1EEE8',metal:'#C4A36C',metalR:.3,metalM:.9,bathW:'#D9CDBB',bathS:'#8E9A83',bathF:'#BDB2A3',art1:'#B8785A',art2:'#8E9A7E'}},
+{name:'Светлый сканди',short:'Сканди',
+ lead:'Почти белые стены, светлый ясень, серо-голубые акценты и чёрная фурнитура. Самый светлый и воздушный вариант.',
+ P:{base:{n:'Мягкий белый',hex:'#ECEAE5',code:'≈ NCS S 0502-Y50R',where:'Основной цвет стен во всех комнатах и коридоре. Моющаяся матовая краска, класс 1–2'},
+    white:{n:'Чистый белый',hex:'#F4F3EF',code:'≈ NCS S 0300-N',where:'Стены кухни'},
+    accL:{n:'Дымчатый голубой',hex:'#AEB8BE',code:'≈ NCS S 2005-R80B',where:'ТВ-стена в зале'},
+    accB:{n:'Серо-синий',hex:'#6E7D8B',code:'≈ NCS S 4010-R90B',where:'Стена за кроватью в спальне'},
+    accG:{n:'Светлый эвкалипт',hex:'#B9C3B2',code:'≈ NCS S 2010-G30Y',where:'Стена за кроватью в гостевой'},
+    wood:{n:'Светлый ясень',hex:'#DCC6A6',code:'шпон или ЛДСП',where:'Мебель, рейки, полки'},
+    front:{n:'Фасады кухни',hex:'#F1F0EC',code:'белые матовые',where:'Все шкафы кухни'},
+    metal:{n:'Чёрный металл',hex:'#262626',code:'матовый',where:'Светильники, ручки, смесители'}},
+ bath:[{n:'Стены',hex:'#ECEAE6',code:'белая матовая плитка 60 × 120 см'},{n:'Стена за ванной',hex:'#CFCBC4',code:'светло-серая плитка 7,5 × 30 см'},{n:'Пол',hex:'#B5B1AA',code:'серый терраццо 60 × 60 см, R10'}],
+ fin:{living:['Диван — светло-серая рогожка, подушки серо-голубые и белые','Стеллаж, тумба, рейки и стол — светлый ясень, ножки чёрные','Шторы — белый лён, ковёр — светло-серый'],
+  bedroom:['Изголовье — светло-серый лён','Тумбы — ясень','Шторы — светло-серый блэкаут и белый тюль'],
+  guest:['Изголовье — белый букле','Стол и комод — ясень, ножки чёрные'],
+  kitchen:['Все фасады — белые матовые','Столешница — светлый дуб','Фартук — белая плитка 7,5 × 15 см, заходит на стену у плиты','Стол — ясень на чёрных ножках','Ручки и смеситель — чёрные, мойка — тёмный гранит'],
+  bath:['Смесители, душ и полотенцесушитель — чёрные матовые','Столешница и тумба — ясень'],
+  hall:['Обувница — белая, верх из ясеня','Крючки — чёрные'],
+  balcony:['Пол — светлый кварцвинил','Торцы — рейки ясеня','Шкафы под окном — белые, подоконник — ясень']},
+ c:{wall:'#ECEAE5',kWall:'#F4F3EF',accL:'#AEB8BE',accB:'#6E7D8B',accG:'#B9C3B2',wood:'#DCC6A6',woodD:'#B39A7A',leg:'#262626',ctop:'#D9BE98',ctopW:1,robe:'#F0EFEB',robeW:0,shoe:'#F0EFEB',shoeW:0,kLow:'#F1F0EC',kUp:'#F1F0EC',kUpW:0,sofa:'#C8C6C1',sheen:.25,head:'#D5D2CB',headG:'#EEECE7',bedding:'#F7F6F3',throw:'#8C9BA8',p1:'#AEB8BE',p2:'#F4F3EF',p3:'#6E7D8B',rug:'#DAD7D1',rug2:'#BDB9B2',curt:'#EFEBE4',curtB:'#A4A6A8',zel:'#F5F5F3',metal:'#262626',metalR:.45,metalM:.4,bathW:'#ECEAE6',bathS:'#CFCBC4',bathF:'#B5B1AA',art1:'#6E7D8B',art2:'#D9CBB4'}},
+{name:'Ореховый контраст',short:'Контраст',
+ lead:'Тёплый греж и глубокие акценты: графит, мох и глина. Орех, тёмная бронза и бархат. Самый уютный вариант для вечера.',
+ P:{base:{n:'Тёплый греж',hex:'#D5CDC2',code:'≈ NCS S 1505-Y40R',where:'Основной цвет стен во всех комнатах и коридоре. Моющаяся матовая краска, класс 1–2'},
+    white:{n:'Сливочный',hex:'#EDE8DF',code:'≈ NCS S 0804-Y30R',where:'Стены кухни'},
+    accL:{n:'Тёмный мох',hex:'#5F6654',code:'≈ NCS S 6010-G70Y',where:'ТВ-стена в зале'},
+    accB:{n:'Графит',hex:'#3E4043',code:'≈ NCS S 7502-B',where:'Стена за кроватью в спальне'},
+    accG:{n:'Глина',hex:'#A8735E',code:'≈ NCS S 3030-Y70R',where:'Стена за кроватью в гостевой'},
+    wood:{n:'Орех',hex:'#7B5539',code:'шпон',where:'Мебель, рейки, полки'},
+    front:{n:'Фасады кухни',hex:'#3F4246',code:'графит, матовые',where:'Нижние шкафы; верхние и колонна — орех'},
+    metal:{n:'Тёмная бронза',hex:'#8A6E4B',code:'браш',where:'Светильники, ручки, смесители'}},
+ bath:[{n:'Стены',hex:'#CEC6BB',code:'тёплый серый камень 60 × 120 см'},{n:'Стена за ванной',hex:'#3F5447',code:'тёмно-зелёный «зеллидж» 7,5 × 30 см'},{n:'Пол',hex:'#76716A',code:'тёмный терраццо 60 × 60 см, R10'}],
+ fin:{living:['Диван — карамельный бархат, подушки оливковые','Стеллаж, тумба, рейки и стол — орех','Шторы — тёплый серо-коричневый лён, ковёр — коричнево-серый'],
+  bedroom:['Изголовье — оливковый бархат','Тумбы — орех','Шторы — графитовый блэкаут'],
+  guest:['Изголовье — лён цвета овса','Стол и комод — орех'],
+  kitchen:['Нижние фасады — графит, верхние и колонна — орех','Столешница — светлый кварц','Фартук — оливковая плитка «зеллидж», заходит на стену у плиты','Стол — орех','Ручки и смеситель — тёмная бронза, мойка — тёмный гранит'],
+  bath:['Смесители, душ и полотенцесушитель — тёмная бронза','Столешница и тумба — орех'],
+  hall:['Обувница — орех','Крючки — тёмная бронза'],
+  balcony:['Пол — кварцвинил «орех»','Торцы — рейки ореха','Шкафы под окном — греж, подоконник — орех']},
+ c:{wall:'#D5CDC2',kWall:'#EDE8DF',accL:'#5F6654',accB:'#3E4043',accG:'#A8735E',wood:'#7B5539',woodD:'#4A3324',leg:'#3a2a1e',ctop:'#E7E3DC',ctopW:0,robe:'#CFC6B9',robeW:0,shoe:'#7B5539',shoeW:1,kLow:'#3F4246',kUp:'#7B5539',kUpW:1,sofa:'#A86A43',sheen:.9,head:'#5B604D',headG:'#CDBFAE',bedding:'#EFEAE2',throw:'#5F6654',p1:'#5F6654',p2:'#C9A57A',p3:'#3E4043',rug:'#9C8B78',rug2:'#6F6153',curt:'#A89A88',curtB:'#3E4044',zel:'#6E7458',metal:'#8A6E4B',metalR:.35,metalM:.85,bathW:'#CEC6BB',bathS:'#3F5447',bathF:'#76716A',art1:'#A8735E',art2:'#C9A57A'}},
+{name:'Пудровый и серый',short:'Пудра',
+ lead:'Светло-серые стены, пыльная роза, серо-лиловый и латте. Беленый дуб и сатиновый никель. Нежный и светлый вариант.',
+ P:{base:{n:'Светлый тёплый серый',hex:'#E2DFDA',code:'≈ NCS S 1002-Y50R',where:'Основной цвет стен во всех комнатах и коридоре. Моющаяся матовая краска, класс 1–2'},
+    white:{n:'Белый лён',hex:'#F1EEEA',code:'≈ NCS S 0502-Y50R',where:'Стены кухни'},
+    accL:{n:'Пыльная роза',hex:'#C9A9A1',code:'≈ NCS S 2010-Y90R',where:'ТВ-стена в зале'},
+    accB:{n:'Серо-лиловый',hex:'#8C8290',code:'≈ NCS S 4005-R50B',where:'Стена за кроватью в спальне'},
+    accG:{n:'Латте',hex:'#D3C2AE',code:'≈ NCS S 1510-Y30R',where:'Стена за кроватью в гостевой'},
+    wood:{n:'Беленый дуб',hex:'#D8C7AE',code:'шпон или ЛДСП',where:'Мебель, рейки, полки'},
+    front:{n:'Фасады кухни',hex:'#CFCBC6',code:'светло-серые, матовые',where:'Нижние шкафы; верхние и колонна — белый лён'},
+    metal:{n:'Сатиновый никель',hex:'#B7B9BC',code:'матовый',where:'Светильники, ручки, смесители'}},
+ bath:[{n:'Стены',hex:'#E5E0DB',code:'светлая плитка под камень 60 × 120 см'},{n:'Стена за ванной',hex:'#D2AFA6',code:'пудровый «зеллидж» 7,5 × 30 см'},{n:'Пол',hex:'#A8A4A0',code:'серый терраццо 60 × 60 см, R10'}],
+ fin:{living:['Диван — светло-серый велюр, подушки пудровые и лиловые','Стеллаж, тумба, рейки и стол — беленый дуб','Шторы — светло-серый лён, ковёр — серо-бежевый'],
+  bedroom:['Изголовье — серо-лиловый велюр','Тумбы — беленый дуб или в цвет шкафа','Шторы — серо-лиловый блэкаут и белый тюль'],
+  guest:['Изголовье — пудровый лён','Стол и комод — беленый дуб'],
+  kitchen:['Нижние фасады — светло-серые, верхние и колонна — белый лён','Столешница — светлый дуб','Фартук — пудровая плитка 7,5 × 15 см, заходит на стену у плиты','Ручки и смеситель — никель, мойка — тёмный гранит'],
+  bath:['Смесители, душ и полотенцесушитель — сатиновый никель','Столешница и тумба — беленый дуб'],
+  hall:['Обувница — светло-серая, верх из беленого дуба','Крючки — никель'],
+  balcony:['Пол — светлый кварцвинил','Торцы — рейки беленого дуба','Шкафы под окном — светло-серые, подоконник — беленый дуб']},
+ c:{wall:'#E2DFDA',kWall:'#F1EEEA',accL:'#C9A9A1',accB:'#8C8290',accG:'#D3C2AE',wood:'#D8C7AE',woodD:'#AE9C84',leg:'#47474a',ctop:'#D9C3A3',ctopW:1,robe:'#E9E6E1',robeW:0,shoe:'#E4E0DB',shoeW:0,kLow:'#CFCBC6',kUp:'#F1EEEA',kUpW:0,sofa:'#CFCAC4',sheen:.6,head:'#9C909E',headG:'#D8BDB5',bedding:'#F5F3F0',throw:'#C9A9A1',p1:'#C9A9A1',p2:'#8C8290',p3:'#E7DDD3',rug:'#D9D3CB',rug2:'#B8AFA6',curt:'#E3DFDA',curtB:'#8C8290',zel:'#E2C2BA',metal:'#B7B9BC',metalR:.32,metalM:.9,bathW:'#E5E0DB',bathS:'#D2AFA6',bathF:'#A8A4A0',art1:'#C9A9A1',art2:'#8C8290'}},
+{name:'Изумруд и латунь',short:'Изумруд',
+ lead:'Сливочные стены и смелые глубокие цвета: изумруд, винный и горчица. Тёмный дуб и блестящая латунь. Самый яркий вариант.',
+ P:{base:{n:'Сливочный',hex:'#E9E3D7',code:'≈ NCS S 0907-Y20R',where:'Основной цвет стен во всех комнатах и коридоре. Моющаяся матовая краска, класс 1–2'},
+    white:{n:'Молочный',hex:'#F2EEE6',code:'≈ NCS S 0502-Y20R',where:'Стены кухни'},
+    accL:{n:'Изумруд',hex:'#3F5E50',code:'≈ NCS S 6020-B90G',where:'ТВ-стена в зале'},
+    accB:{n:'Винный',hex:'#6E3F45',code:'≈ NCS S 6030-R10B',where:'Стена за кроватью в спальне'},
+    accG:{n:'Горчица',hex:'#C29A4E',code:'≈ NCS S 3040-Y10R',where:'Стена за кроватью в гостевой'},
+    wood:{n:'Тёмный дуб',hex:'#8A6143',code:'шпон',where:'Мебель, рейки, полки'},
+    front:{n:'Фасады кухни',hex:'#3F5E50',code:'изумруд, матовые',where:'Нижние шкафы; верхние и колонна — молочные'},
+    metal:{n:'Латунь',hex:'#C9A55C',code:'полированная',where:'Светильники, ручки, смесители'}},
+ bath:[{n:'Стены',hex:'#E8E1D6',code:'кремовая плитка под мрамор 60 × 120 см'},{n:'Стена за ванной',hex:'#B98E45',code:'горчичный «зеллидж» 7,5 × 30 см'},{n:'Пол',hex:'#5C5853',code:'тёмный камень 60 × 60 см, R10'}],
+ fin:{living:['Диван — изумрудный бархат, подушки горчичные и винные','Стеллаж, тумба, рейки и стол — тёмный дуб','Шторы — сливочный лён, ковёр — тёплый беж'],
+  bedroom:['Изголовье — винный бархат','Тумбы — тёмный дуб или в цвет шкафа','Шторы — винный блэкаут и белый тюль'],
+  guest:['Изголовье — горчичный лён','Стол и комод — тёмный дуб'],
+  kitchen:['Нижние фасады — изумруд, верхние и колонна — молочные','Столешница — светлый кварц','Фартук — молочная плитка «зеллидж», заходит на стену у плиты','Ручки и смеситель — латунь, мойка — тёмный гранит'],
+  bath:['Смесители, душ и полотенцесушитель — латунь','Столешница и тумба — тёмный дуб'],
+  hall:['Обувница — молочная, верх из тёмного дуба','Крючки — латунь'],
+  balcony:['Пол — кварцвинил «тёмный дуб»','Торцы — рейки тёмного дуба','Шкафы под окном — молочные, подоконник — тёмный дуб']},
+ c:{wall:'#E9E3D7',kWall:'#F2EEE6',accL:'#3F5E50',accB:'#6E3F45',accG:'#C29A4E',wood:'#8A6143',woodD:'#5A3E2B',leg:'#2a2622',ctop:'#ECE8E0',ctopW:0,robe:'#EEE8DD',robeW:0,shoe:'#EEE8DD',shoeW:0,kLow:'#3F5E50',kUp:'#F2EEE6',kUpW:0,sofa:'#2F5546',sheen:1,head:'#6E3F45',headG:'#C9A35A',bedding:'#F4F0E8',throw:'#C29A4E',p1:'#C29A4E',p2:'#6E3F45',p3:'#E9E3D7',rug:'#D9C9AE',rug2:'#8A6143',curt:'#E6DDCC',curtB:'#6E3F45',zel:'#EFEAE0',metal:'#C9A55C',metalR:.22,metalM:1,bathW:'#E8E1D6',bathS:'#B98E45',bathF:'#5C5853',art1:'#C29A4E',art2:'#6E3F45'}}
+];
+const FS=[
+{name:'Мягкий модерн',letter:'А',
+ lead:'Мягкие округлые формы и тонкий металл: диван со скруглёнными подлокотниками, высокое изголовье со стёжкой, стулья с гнутой спинкой, люстры-кольца и шары.',
+ look:{living:['Диван со скруглёнными подлокотниками и мягкой спинкой','Круглый журнальный стол Ø 80 см на тумбе-цилиндре','Обеденный стол 140 × 85 см на тонких ножках, стулья с гнутой спинкой','За телевизором — панель из реек'],
+  bedroom:['Высокое мягкое изголовье с вертикальной стёжкой','Тумбы с ящиком на тонких ножках'],
+  guest:['Гладкое мягкое изголовье','Стул с гнутой спинкой у стола'],
+  kitchen:['Гладкие фасады, ручки-скобы в цвет металла','Стулья с гнутой спинкой']},
+ light:{living:[['Люстра «Кольца»','3 LED-кольца Ø 60, 45 и 30 см, 3000 K, с диммером'],['Подвес над столом','3 опаловых шара на металлической штанге']],
+  bedroom:[['Люстра «Молекула»','6 опаловых шаров на тонких штангах, Ø около 60 см'],['Подвесы у кровати','Два стеклянных шара вместо настольных ламп']],
+  guest:[['Плоский светильник Ø 40 см','С металлическим кантом'],['Настольная лампа','4000 K для работы']],
+  kitchen:[['Плоский светильник Ø 40 см','С металлическим кантом, в центре потолка'],['Подвес над столом','Опаловый шар Ø 25 см'],['LED-лента под верхними шкафами','Рабочий свет на столешницу, 4000 K']]}},
+{name:'Японди',letter:'Б',
+ lead:'Низкая мебель из дерева, простые прямые линии, лён и бумажные абажуры. Спокойно и легко — смесь японского и скандинавского стиля.',
+ look:{living:['Низкий диван на деревянном цоколе, тонкие деревянные подлокотники, съёмные подушки','Низкий журнальный стол из массива на широких опорах','Круглый обеденный стол Ø 100 см на одной ноге, деревянные стулья с реечной спинкой','За телевизором — панель из реек'],
+  bedroom:['Кровать-подиум из дерева с низким изголовьем в рейку','Тумбы-кубы из дерева с открытой нишей'],
+  guest:['Деревянные кровати-подиумы с низким изголовьем','Деревянный стул у стола'],
+  kitchen:['Без металлических ручек: деревянные ручки-планки по краю фасадов','Деревянные стулья с реечной спинкой']},
+ light:{living:[['Бумажный фонарь Ø 65 см','Рисовая бумага на тонком каркасе, мягкий свет'],['Бумажный купол над столом','Ø 45 см']],
+  bedroom:[['Подвес-плиссе Ø 55 см','Бумага или ткань, рассеянный свет'],['Бумажные шары у кровати','На тонком проводе']],
+  guest:[['Бумажный фонарь Ø 50 см','Мягкий тёплый свет'],['Настольная лампа','Деревянная ножка, бумажный абажур']],
+  kitchen:[['Плоский опаловый светильник Ø 45 см','В центре потолка'],['Бумажный купол над столом','Ø 32 см'],['LED-лента под верхними шкафами','3000 K']]}},
+{name:'Неоклассика',letter:'В',
+ lead:'Молдинги на стенах, мебель на точёных ножках, каретная стяжка, филёнчатая кухня и люстры с абажурами. Строго и празднично.',
+ look:{living:['Молдинги-рамки на стенах, за телевизором тоже рамка вместо реек','Диван с валиками на подлокотниках и высокой спинкой, точёные ножки','Круглый журнальный стол со столешницей под мрамор на металлической опоре','Обеденный стол на точёных ножках, стулья с мягкой спинкой'],
+  bedroom:['Высокое изголовье в деревянной раме с каретной стяжкой','Молдинги на стене за кроватью и напротив','Крашеные тумбы с двумя ящиками на точёных ножках'],
+  guest:['Изголовье в раме с каретной стяжкой','Молдинг-рамка над кроватью','Стул с мягкой спинкой у стола'],
+  kitchen:['Филёнчатые фасады («шейкер») и ручки-кнопки','Стулья с мягкой спинкой']},
+ light:{living:[['Люстра на 6 рожков','Тонкие металлические рожки, маленькие абажуры'],['Два подвеса-барабана над столом','Абажуры Ø 28 см']],
+  bedroom:[['Люстра на 5 рожков','С маленькими абажурами'],['Бра у кровати','На стене над тумбами, вместо подвесов']],
+  guest:[['Подвес-барабан Ø 50 см','Тканевый абажур'],['Настольная лампа','Классический абажур']],
+  kitchen:[['Плоский светильник Ø 40 см','С металлическим кантом'],['Барабан над столом','Абажур Ø 30 см'],['LED-лента под верхними шкафами','3000 K']]}}
+];
+const LIGHT_COMMON={
+ bath:[['3 точечных светильника IP44','Встроены в потолок'],['Зеркало с LED-подсветкой','Свет на лицо без теней']],
+ hall:[['Магнитный трек вдоль коридора','Чёрный, поворотные споты, 3000 K'],['Подсветка под обувницей','С датчиком движения — ночью не нужно искать выключатель']],
+ balcony:[['Бра IP44','Тёплый свет'],['LED-лента под полками','Над морозилкой — видно, что где лежит'],['Розетка для морозилки','Отдельная линия с УЗО']]};
+const R=[
+{id:'overview',tab:'Вся квартира',name:'Вся квартира',meta:'66,6 м² по техпаспорту · зал, спальня, гостевая, кухня, ванная, коридор, балкон',
+ area:'Общая площадь по техпаспорту — 66,6 м²: комнаты, кухня, ванная и коридор — 65,5 м², балкон — 1,1 м². Балкон в техпаспорте считается с понижающим коэффициентом 0,3: на самом деле его пол 2,97 × 1,27 м ≈ 3,8 м².',
+ keep:['Межкомнатные двери — новые и белые, подходят ко всем трём вариантам','Ламинат — новый. Переключатель «Пол» показывает тёплый дуб, если решите менять','Потолки с карнизами — освежить белой краской'],
+ wifi:'Роутер стоит у входа, а спальня — в 10 метрах и за тремя стенами. Добавьте второй блок Mesh-системы в зале — тогда интернет будет везде.',
+ note:'Размеры взяты из техпаспорта и фото. Перед заказом кухни, шкафов и ванны пригласите замерщика: после штукатурки и плитки уходит 2–4 см на каждую стену.'},
+{id:'living',tab:'Зал',name:'Зал',meta:'17,4 м² · 3,10 × 5,60 м · проходной в спальню',
+ lead:'Три зоны по длине комнаты: у входа — стеллаж, в центре — диван и телевизор, у окна — обеденный стол. Проход в спальню свободен, лишних вещей нет.',
+ do:['ТВ-стена в акцентном цвете, за телевизором — рейки или молдинги (зависит от комплекта мебели) и скрытая подсветка','Встроенный стеллаж 2,0 м до потолка у стены спальни: внизу закрытые шкафы, сверху полки','Шторы от карниза под потолком до пола — комната кажется выше','Второй вывод света на потолке — над обеденным столом'],
+ items:['Диван прямой 230 × 95 см','ТВ 55″ на стене, подвесная тумба 180 × 35 см','Журнальный стол','Обеденный стол на 4 человека и 4 стула','Ковёр 200 × 240 см','Торшера и большого растения нет — только люстра, подвес и подсветка ТВ']},
+{id:'bedroom',tab:'Спальня',name:'Спальня',meta:'17,4 м² · 3,10 × 5,60 м · вход из зала',
+ lead:'Тихая комната: акцентная стена за кроватью, шкаф во всю стену у двери и туалетный столик у окна.',
+ do:['Стена за кроватью — в акцентном цвете, остальные — в основном','Плотные шторы и тюль','Розетки с USB у кровати с двух сторон, выключатель люстры у изголовья','Телевизора нет: стена напротив кровати остаётся пустой и спокойной','Угол у окна свободный — кресла и торшера нет'],
+ items:['Кровать 160 × 200 с подъёмным механизмом','Две тумбы 40–45 см','Шкаф-купе 200 × 60 см до потолка у стены с дверью, средняя дверь — зеркало','Туалетный столик 110 × 50 см у окна, круглое зеркало Ø 60 см, пуф']},
+{id:'guest',tab:'Гостевая',name:'Гостевая',meta:'13,2 м² · 3,10 × 4,25 м · выход на балкон',
+ lead:'Гостевая и кабинет: кровать для гостей, рабочий стол у окна и свободный проход к балкону.',
+ do:['Стена за кроватью — в акцентном цвете','У балконной двери ничего не ставим','Над столом — полка, розетки на уровне столешницы'],
+ items:['Кровать 140 × 200 с ящиками','Шкаф-купе 180 × 60 см до потолка в углу у двери','Рабочий стол 110 × 55 см и стул','Навесные полки вместо тумб у кровати','Ковёр 160 × 230 см'],
+ twin:{lead:'Гостевая на двоих: две отдельные кровати изголовьями к акцентной стене, между ними общая тумба. Проход к балкону свободный.',
+  do:['Стена за кроватями — в акцентном цвете','Кровати можно сдвинуть в одну 180 × 200, если приедет пара','Вместо рабочего стола — комод напротив кроватей, на нём лампа','Розетки с USB у тумбы — по одной на каждую кровать','У балконной двери ничего не ставим'],
+  items:['Две кровати 90 × 200 с ящиками','Тумба 40 см между кроватями, на ней лампа','Шкаф-купе 180 × 60 см до потолка в углу у двери','Комод 100 × 40 см, высота 77 см','Ковёр 160 × 230 см']}},
+{id:'kitchen',tab:'Кухня',name:'Кухня',meta:'5,3 м² · 2,48 × 2,13 м · газ',
+ lead:'Одна прямая линия вдоль стены, где газ и вода: плита с духовкой → мойка → посудомойка → встроенный холодильник у окна. Напротив, в углу у окна, стоит квадратный обеденный стол.',
+ do:['По порядку от входа: газовая панель 60 см с духовкой под ней, мойка в тумбе 45 см, посудомойка 45 см, колонна 60 см с холодильником. Всего 2,10 м — длина стены 2,13 м, поэтому нужен точный замер','Холодильник встраиваемый, в колонне до потолка, сразу за посудомойкой у окна. Колонна встаёт вплотную к откосу — при замере проверьте, что створка окна открывается','В углу за колонной проходит газовый стояк. За колонной оставляем зазор и съёмную панель — этого требует газовая служба','Справа при входе, в углу у окна, — квадратный стол 80 × 80 см и два стула. Шкафов на этой стене нет. До плиты и холодильника остаётся проход около 70 см','Плитка фартука заходит на боковую стену слева от плиты — от столешницы до верха шкафов. Брызги не попадут на краску','Верхние шкафы в два ряда до потолка, над плитой — встроенная выдвижная вытяжка'],
+ items:['Столешница 38 мм, глубина 62 см, высота 90 см','Фартук — плитка 7,5 × 15 см до верхних шкафов и на стене у плиты','Стол 80 × 80 см, два стула','Посудомойка встраиваемая 45 см, фасад в цвет кухни','Холодильник встраиваемый высотой 177 см, ниша 56 × 178 см']},
+{id:'bath',tab:'Ванная',name:'Ванная',meta:'3,0 м² · 1,63 × 2,00 м · совмещённая',
+ lead:'Ванна встаёт на место душа. Унитаз повёрнут: раньше он смотрел на дверь, теперь стоит спиной к левой стене и смотрит на ванну. Освободившийся угол у стояков занимает стиральная машина, рядом раковина.',
+ do:['Ванна 160 × 70 см (или 150 — по замеру после плитки) на месте душевого поддона, слив там уже есть. Стеклянная шторка 80 см и душевая стойка','Унитаз напольный, приставной: бачок вплотную к стене, без коробов и инсталляции. Повёрнут на 90°, чтобы не смотреть на дверь','Стиральная машина 60 × 45 см — в углу у стояков: там рядом вода и канализация','Рядом со стиралкой — раковина на подвесной тумбе, общая столешница над ними, зеркало с подсветкой','Полотенцесушитель — над унитазом','Лючок к счётчикам над стиральной машиной — невидимый, под плитку'],
+ items:['Вход от двери свободный — 60 см до унитаза','Перед унитазом до ванны — 68 см','Вентилятор с обратным клапаном']},
+{id:'hall',tab:'Прихожая',name:'Прихожая и коридор',meta:'9,2 м² · у входной двери 1,12 м',
+ lead:'Если стоять лицом к входной двери: справа — обувница с откидными ящиками, обувь в ней стоит под наклоном 45°, глубина всего 25 см. Слева, где из стены выходят провода, — роутер прямо на стене и крючки для одежды. Большого шкафа в коридоре нет.',
+ do:['Обувница 120 × 25 см, высота 100 см: 2 секции по 2 откидных ящика, около 16 пар. Подвешена на стену — снизу место для тапок и подсветка','Над обувницей — зеркало 60 × 90 см','Слева — роутер повешен на стену точно над отверстиями: у большинства моделей снизу есть пазы под два шурупа. Кабель от розетки спрятан в короб в цвет стены','Рядом — планка с крючками для верхней одежды и полка для шапок','Коридор остаётся пустым и широким, сезонная одежда — в шкафах спальни и гостевой'],
+ items:[]},
+{id:'balcony',tab:'Балкон',name:'Балкон',meta:'1,1 м² по техпаспорту (с коэффициентом 0,3) · пол 2,97 × 1,27 м ≈ 3,8 м² · выход из гостевой',
+ lead:'Утеплённый балкон-кладовая. У двери — высокий шкаф, вдоль окна — закрытые шкафы под широким подоконником, в дальнем конце — морозильный ларь и полки над ним. Мест для сидения нет, проход около 75 см.',
+ do:['Демонтаж старых рам и полок, ремонт плиты и парапета','Новое тёплое ПВХ-остекление с проветриванием','Утепление пола, стен и потолка, тёплый пол. Морозилке нужна плюсовая температура: зимой на холодном балконе обычная модель отключается','Отдельная розетка для морозилки, своя линия с УЗО'],
+ items:['Морозильный ларь около 200 л (100 × 60 × 85 см) в дальнем конце','Над ларём — две открытые полки с корзинами. Нижняя на высоте около 160 см — крышка ларя откидывается свободно','У двери — шкаф 30 см до потолка: швабра, пылесос, гладильная доска','Шкафы под окном: длина 174 см, глубина 40 см, высота до подоконника. 4 дверцы и полка внутри — для банок с заготовками, инструментов и сезонных вещей','Сверху — подоконник из дерева шириной 40 см: коробки, ящики с овощами','Потолочная сушилка для белья 1,2 м']}
+];
+window.APT_VARS=VARS;
+const IDS=R.map(r=>r.id);
+let st={room:'overview',view:'top',low:false,night:false,oak:false,v:0,fs:0,twin:false};
+try{const s=JSON.parse(localStorage.getItem('apt-opts')||'{}');['low','night','oak','twin'].forEach(k=>{if(typeof s[k]==='boolean')st[k]=s[k]});if([0,1,2,3,4].includes(s.v))st.v=s.v;if([0,1,2].includes(s.fs))st.fs=s.fs}catch(e){}
+const h0=location.hash.slice(1);
+if(IDS.includes(h0)){st.room=h0;st.view=h0==='overview'?'top':'eye'}
+window.APT=st;
+
+const roomsEl=document.getElementById('rooms'),varsEl=document.getElementById('vars'),setsEl=document.getElementById('sets'),panel=document.getElementById('panel'),metaEl=document.getElementById('meta');
+const dots=x=>`<span class="dots" aria-hidden="true">${[x.P.base,x.P.accL,x.P.accB,x.P.accG,x.P.wood].map(p=>`<i style="background:${p.hex}"></i>`).join('')}</span>`;
+roomsEl.innerHTML=R.map(r=>`<button type="button" data-room="${r.id}" aria-pressed="false">${r.tab}</button>`).join('');
+varsEl.innerHTML=VARS.map((x,i)=>`<button type="button" data-var="${i}" aria-pressed="false" title="${x.name}">${dots(x)}<span>${i+1}. ${x.short}</span></button>`).join('');
+setsEl.innerHTML=FS.map((f,i)=>`<button type="button" data-fs="${i}" aria-pressed="false" title="${f.name}"><span class="lt">${f.letter}</span><span>${f.name}</span></button>`).join('');
+const list=(t,a)=>a&&a.length?`<h3>${t}</h3><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+const chips=a=>`<div class="chips">${a.map(p=>`<div class="chip"><span class="sw" style="background:${p.hex}"></span><span><b>${p.n}</b><small>${p.hex} · ${p.code}</small>${p.where?`<small>${p.where}</small>`:''}</span></div>`).join('')}</div>`;
+const paintsFor=(id,V)=>({living:[V.P.accL,V.P.base],bedroom:[V.P.accB,V.P.base],guest:[V.P.accG,V.P.base],kitchen:[V.P.white,V.P.front],bath:V.bath,hall:[V.P.base],balcony:[V.P.base,V.P.wood]})[id]||[];
+function render(){
+  const r0=R.find(x=>x.id===st.room),r=r0.twin&&st.twin?Object.assign({},r0,r0.twin):r0,VV=VARS[st.v],FF=FS[st.fs];
+  document.getElementById('hint').textContent=(r.id!=='overview'&&st.view==='eye')?'Тяните мышью — осмотреться на 360° · колесо — шире или ближе':'Тяните мышью — вращать · колесо — приблизить · правая кнопка — сдвинуть · двойной клик по комнате — войти';
+  metaEl.textContent=`Трёхкомнатная, 66,6 м² по техпаспорту · потолки 2,50 м · цвета ${st.v+1} «${VV.name}» · мебель ${FF.letter} «${FF.name}»`;
+  let h=`<h2>${r.name}</h2><p class="meta">${r.meta}</p><p class="lead">${r.id==='overview'?`${VV.lead} ${FF.lead}`:r.lead}</p>`;
+  if(r.id==='overview'){
+    h+=`<h3>Пять цветовых палитр</h3><div class="vlist">${VARS.map((x,i)=>`<button type="button" class="vcard" data-var="${i}" aria-pressed="${i===st.v}"><b>${i+1}. ${x.name}</b>${dots(x)}<span>${x.lead}</span></button>`).join('')}</div>`;
+    h+=`<h3>Три комплекта мебели — сочетаются с любой палитрой</h3><div class="vlist">${FS.map((f,i)=>`<button type="button" class="vcard" data-fs="${i}" aria-pressed="${i===st.fs}"><b>${f.name}</b><span class="lt">${f.letter}</span><span>${f.lead}</span></button>`).join('')}</div>`;
+    h+=`<h3>Комнаты</h3><div class="go">${R.slice(1).map(x=>`<button type="button" data-room="${x.id}"><b>${x.name}</b><em>${x.meta.split(' · ')[0]}</em><span>${x.lead.split('. ')[0].replace(/\.$/,'')}.</span></button>`).join('')}</div>`;
+    h+=`<h3>Палитра варианта ${st.v+1}</h3>${chips(Object.values(VV.P))}`+list('Что оставляем',r.keep)+`<h3>Площадь</h3><p>${r.area}</p><h3>Интернет</h3><p>${r.wifi}</p><p class="note">${r.note}</p>`;
+  }else{
+    if(r.id==='guest')h+=`<h3>Планировка</h3><div class="vlist">${[['Одна кровать 140 × 200','Гостевая и кабинет: кровать и рабочий стол у окна'],['Две отдельные кровати','2 кровати 90 × 200, между ними тумба, напротив комод']].map(([a,b],i)=>`<button type="button" class="vcard" data-twin="${i}" aria-pressed="${st.twin===!!i}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>`;
+    h+=`<h3>${r.id==='bath'?'Плитка':'Стены'} — палитра ${st.v+1}</h3>${chips(paintsFor(r.id,VV))}`+list('Что делаем',r.do)+list('Мебель',r.items)+list(`Материалы — палитра ${st.v+1}`,VV.fin[r.id])+list(`Мебель — комплект ${FF.letter} «${FF.name}»`,FF.look[r.id]);
+    const L=FF.light[r.id]||LIGHT_COMMON[r.id]||[];
+    h+=`<h3>Свет и люстры</h3>${L.map(l=>`<div class="lamp"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('')}`;
+  }
+  panel.innerHTML=h;
+  roomsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===st.room)));
+  varsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.var===st.v)));
+  setsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.fs===st.fs)));
+  document.querySelectorAll('.seg').forEach(s=>{const k=s.dataset.k;s.querySelectorAll('button').forEach(b=>{const v=k==='view'?st.view:(st[k]?'1':'0');b.setAttribute('aria-pressed',String(b.dataset.v===v));if(k==='view'&&b.dataset.v==='eye')b.disabled=st.room==='overview';if(k==='low')b.disabled=st.view==='eye'&&st.room!=='overview'})});
+}
+function set(p){
+  const roomChanged='room' in p&&p.room!==st.room;
+  Object.assign(st,p);
+  if('room' in p){if(!('view' in p))st.view=st.room==='overview'?'top':'eye';try{history.replaceState(null,'','#'+st.room)}catch(e){}}
+  try{localStorage.setItem('apt-opts',JSON.stringify({low:st.low,night:st.night,oak:st.oak,v:st.v,fs:st.fs,twin:st.twin}))}catch(e){}
+  render();if(roomChanged)panel.scrollTop=0;
+  window.dispatchEvent(new CustomEvent('apt',{detail:p}));
+}
+window.aptGo=id=>{if(IDS.includes(id))set({room:id})};
+document.addEventListener('click',e=>{
+  const tw=e.target.closest('[data-twin]');if(tw){set({twin:tw.dataset.twin==='1'});return}
+  const v=e.target.closest('[data-var]');if(v){set({v:+v.dataset.var});return}
+  const f=e.target.closest('[data-fs]');if(f){set({fs:+f.dataset.fs});return}
+  const b=e.target.closest('[data-room]');if(b){set({room:b.dataset.room});if(innerWidth<900)document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const s=e.target.closest('.seg button');if(s&&!s.disabled){const k=s.closest('.seg').dataset.k;set({[k]:k==='view'?s.dataset.v:s.dataset.v==='1'})}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(IDS.includes(h)&&h!==st.room)set({room:h})});
+render();
+setTimeout(()=>{if(!window.APT3D){const l=document.getElementById('load');if(l)l.textContent='3D-модель не загрузилась: нужен интернет для библиотеки three.js. Описание комнат справа работает.'}},20000);
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+{
+const stage=document.getElementById('stage'),loadEl=document.getElementById('load'),tagBox=document.getElementById('tags');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){loadEl.textContent='Браузер не поддерживает WebGL — 3D-модель не может открыться.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+RectAreaLightUniformsLib.init();
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity=.55;
+const camera=new THREE.PerspectiveCamera(36,1,.05,90);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.screenSpacePanning=true;
+
+/* ---------- textures ---------- */
+const H=2.5,UNIT=new THREE.BoxGeometry(1,1,1),DS=THREE.DoubleSide;
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+function canvasTex(size,draw,srgb=true,rep=1){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=aniso;t.repeat.set(rep,rep);return t}
+function mix(hex,a){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(a>0?v+(255-v)*a:v*(1+a))));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+const WOOD=canvasTex(1024,(g,W)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,W);
+  for(let r=0;r<6;r++){g.fillStyle=`rgba(110,80,50,${.02+rnd()*.07})`;g.fillRect(0,r*W/6,W,W/6)}
+  for(let i=0;i<340;i++){const y=rnd()*W,a=.03+rnd()*.11,amp=1+rnd()*7,ph=rnd()*6.28,f=Math.PI*2*(1+(rnd()*3|0))/W;g.strokeStyle=`rgba(80,52,30,${a})`;g.lineWidth=.5+rnd()*2;g.beginPath();for(let x=0;x<=W;x+=8){const yy=y+Math.sin(x*f+ph)*amp;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
+  for(let i=0;i<40;i++){g.fillStyle=`rgba(70,45,25,${.03+rnd()*.05})`;g.beginPath();g.ellipse(rnd()*W,rnd()*W,6+rnd()*20,2+rnd()*4,0,0,6.28);g.fill()}});
+const WEAVE=canvasTex(256,(g,W)=>{const d=g.createImageData(W,W);for(let y=0;y<W;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,v=128+Math.sin(x*Math.PI/4)*Math.sin(y*Math.PI/4)*34+(rnd()-.5)*70;d.data[i]=d.data[i+1]=d.data[i+2]=v<0?0:v>255?255:v;d.data[i+3]=255}g.putImageData(d,0,0)},false,12);
+const PILE=canvasTex(256,(g,W)=>{g.fillStyle='#808080';g.fillRect(0,0,W,W);for(let i=0;i<5000;i++){const v=(rnd()*255)|0;g.fillStyle=`rgba(${v},${v},${v},.5)`;g.beginPath();g.arc(rnd()*W,rnd()*W,1+rnd()*2.5,0,6.28);g.fill()}},false,5);
+function planks(base){return canvasTex(1024,(g,W)=>{const cols=12,cw=W/cols,L=W/2;g.fillStyle=base;g.fillRect(0,0,W,W);
+  for(let i=0;i<cols;i++){const o=rnd()*L,cs=[mix(base,(rnd()-.5)*.18),mix(base,(rnd()-.5)*.18)];
+    for(let k=-1;k<2;k++){const y=o+k*L;g.fillStyle=cs[(k+2)%2];g.fillRect(i*cw,y,cw,L);
+      for(let q=0;q<16;q++){g.strokeStyle=rnd()<.55?`rgba(0,0,0,${.04+rnd()*.06})`:`rgba(255,255,255,${.04+rnd()*.05})`;g.lineWidth=.6+rnd()*1.6;const x0=i*cw+3+rnd()*(cw-6),ph=rnd()*6;g.beginPath();g.moveTo(x0,y);for(let s=1;s<=10;s++)g.lineTo(x0+Math.sin(s*.8+ph)*2.2,y+L*s/10);g.stroke()}
+      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(i*cw,y,cw,2)}
+    g.fillStyle='rgba(0,0,0,.28)';g.fillRect(i*cw,0,1.5,W)}})}
+function tiles(cols,rows,o={}){const{grout='rgba(255,255,255,.65)',gw=4,jit=.05,vein=0,gloss=0,base='#e6e6e6'}=o;return canvasTex(1024,(g,W)=>{const tw=W/cols,th=W/rows;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){g.fillStyle=mix(base,(rnd()-.5)*jit*2);g.fillRect(c*tw,r*th,tw,th);
+    for(let k=0;k<vein;k++){g.strokeStyle=`rgba(255,255,255,${.1+rnd()*.15})`;g.lineWidth=1+rnd()*2.5;let x=c*tw+rnd()*tw,y=r*th;g.beginPath();g.moveTo(x,y);for(let s=0;s<6;s++){x+=(rnd()-.5)*tw*.35;y+=th/6;g.lineTo(x,y)}g.stroke()}
+    if(gloss){const gr=g.createLinearGradient(c*tw,r*th,c*tw+tw,r*th+th);gr.addColorStop(0,`rgba(255,255,255,${gloss})`);gr.addColorStop(1,`rgba(0,0,0,${gloss/2})`);g.fillStyle=gr;g.fillRect(c*tw,r*th,tw,th)}}
+  g.fillStyle=grout;for(let c=0;c<=cols;c++)g.fillRect(c*tw-gw/2,0,gw,W);for(let r=0;r<=rows;r++)g.fillRect(0,r*th-gw/2,W,gw)})}
+const SLAT=canvasTex(512,(g,W)=>{for(let i=0;i<10;i++){g.fillStyle=mix('#f4efe8',(rnd()-.5)*.1);g.fillRect(i*W/10,0,W/10,W);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(i*W/10,0,3,W)}});
+const MARBLE=canvasTex(1024,(g,W)=>{g.fillStyle='#f4f2ee';g.fillRect(0,0,W,W);for(let i=0;i<28;i++){g.strokeStyle=`rgba(120,114,108,${.05+rnd()*.2})`;g.lineWidth=.6+rnd()*2.6;let x=rnd()*W,y=0;g.beginPath();g.moveTo(x,y);while(y<W){x+=(rnd()-.5)*70;y+=18+rnd()*34;g.lineTo(x,y)}g.stroke()}});
+const SKY=(()=>{const c=document.createElement('canvas');c.width=8;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#9fbad6');gr.addColorStop(.42,'#dde6ee');gr.addColorStop(.5,'#eef0ee');gr.addColorStop(.54,'#aab09f');gr.addColorStop(1,'#8d927f');g.fillStyle=gr;g.fillRect(0,0,8,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;return t})();
+
+/* ---------- materials ---------- */
+const std=(c,r=.8,m=0,x={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},x));
+const phys=(c,x={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c},x));
+const fab=(c,x={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.92,sheen:.35,sheenRoughness:.65,sheenColor:new THREE.Color('#ffffff'),bumpMap:WEAVE,bumpScale:.8},x));
+const MAT={
+ wall:std('#E6DFD5',.95),kWall:std('#EEEAE3',.95),accL:std('#9AA38A',.95),accB:std('#3F4D5E',.92),accG:std('#C29A85',.95),
+ cap:std('#5e5852',.9),slab:std('#cfc7bb',.95),ceil:std('#F7F6F3',.95),trim:std('#F3F2EF',.45),
+ door:std('#F3F2EF',.45),frame:std('#F6F6F4',.35),black:std('#1d1d1d',.5,.25),blackM:std('#1b1b1b',.62,.2),
+ brass:std('#C4A36C',.3,.9),bronze:std('#8A6E4B',.35,.85),metal:std('#C4A36C',.3,.9),steel:std('#b8bcc0',.26,.9),
+ domeW:std('#F1F0EC',.45,.1,{side:DS}),shadeB:std('#1c1c1c',.55,.35,{side:DS}),shade:std('#EFEDE8',.9,0,{side:DS}),
+ gBlack:phys('#0e0f11',{roughness:.1,clearcoat:1,clearcoatRoughness:.06}),screen:phys('#0a0b0d',{roughness:.2,clearcoat:1,clearcoatRoughness:.05}),
+ wood:std('#C49A6C',.55,0,{map:WOOD}),woodD:std('#8E6A47',.55,0,{map:WOOD}),leg:std('#2a2a2a',.5,.25),ctop:std('#D7B994',.4,0,{map:WOOD}),
+ robe:std('#DCD3C5',.55),shoe:std('#E2DAD0',.55),kLow:std('#7E8A70',.55),kUp:std('#EEE9E1',.5),
+ sofa:fab('#D6CBB9'),head:fab('#CFC3B0'),headG:fab('#D9CDBA'),bedding:fab('#F3EFE8',{sheen:.15,bumpScale:.4}),throw:fab('#B8785A'),p1:fab('#B8785A'),p2:fab('#8E9A7E'),p3:fab('#3F4D5E'),
+ rug:std('#CDBFAA',1,0,{bumpMap:PILE,bumpScale:2}),rug2:std('#A88E73',1,0,{bumpMap:PILE,bumpScale:2}),
+ curt:fab('#D9CBB4',{side:DS,bumpScale:.4}),curtB:fab('#585C62',{side:DS,bumpScale:.4}),
+ ceramic:phys('#FAFAF8',{roughness:.12,clearcoat:.7,clearcoatRoughness:.08}),wm:std('#F4F4F2',.35),panelG:std('#E2E2E0',.4),mirror:std('#eef2f4',.03,1),sink:std('#3a3b3d',.55),
+ rad:std('#F3F2EF',.38),radL:std('#dddbd6',.5),router:std('#F7F7F5',.35),freezer:std('#F5F5F3',.3),shoeB:std('#252525',.5),shoeW:std('#EDEDEA',.6),
+ art1:std('#B8785A',.9),art2:std('#8E9A7E',.9),marble:std('#ffffff',.2,0,{map:MARBLE}),
+ balcF:std('#C49A6C',.55,0,{map:planks('#efe7dc')}),slat:std('#C49A6C',.6,0,{map:SLAT}),
+ zel:std('#F1EEE8',.22,0,{map:tiles(8,4,{jit:.08,gloss:.22,grout:'rgba(255,255,255,.75)'})}),
+ bathW:std('#D9CDBB',.45,0,{map:tiles(2,1,{jit:.03,vein:3,grout:'rgba(255,255,255,.4)',gw:3})}),
+ bathS:std('#8E9A83',.25,0,{map:tiles(8,2,{jit:.12,gloss:.18,grout:'rgba(255,255,255,.7)'})}),
+ bathF:std('#BDB2A3',.6,0,{map:tiles(2,2,{jit:.04,vein:2,grout:'rgba(60,50,40,.35)'})}),
+ vest:std('#ffffff',.45,0,{map:tiles(2,2,{jit:.04,vein:4,base:'#A9A7A3',grout:'rgba(60,60,60,.3)'})}),
+ glow:new THREE.MeshStandardMaterial({color:'#fff3df',emissive:'#ffd29a',emissiveIntensity:.15,roughness:.5}),
+ led:new THREE.MeshStandardMaterial({color:'#fff6e8',emissive:'#ffdcae',emissiveIntensity:.08}),
+ paper:std('#F7F2E8',.9,0,{emissive:'#ffd9a6',emissiveIntensity:.05,side:DS}),
+ smoke:phys('#6b5a48',{roughness:.1,transparent:true,opacity:.6,emissive:'#ffb26b',emissiveIntensity:.05}),
+ glass:new THREE.MeshPhysicalMaterial({color:'#dfe9ee',transparent:true,opacity:.18,roughness:.04,depthWrite:false}),
+ tulle:new THREE.MeshStandardMaterial({color:'#ffffff',transparent:true,opacity:.45,roughness:1,side:DS,depthWrite:false})
+};
+const FL={grey:planks('#8E9092'),oak:planks('#B98A5B')};
+const floorMat=new THREE.MeshStandardMaterial({map:FL.grey,roughness:.5});
+const wallMats=[MAT.wall,MAT.wall,MAT.cap,MAT.wall,MAT.wall,MAT.wall];
+const bookM=['#3F4D5E','#B8785A','#8E9A7E','#D9CFC0','#E9E4DA','#6B5B4D','#C9B79C','#7d6b5a','#a9b3a0'].map(c=>std(c,.9));
+
+/* ---------- geometry helpers ---------- */
+const G={wall:new THREE.Group(),tall:new THREE.Group(),high:new THREE.Group(),base:new THREE.Group(),ceil:new THREE.Group()};
+Object.values(G).forEach(g=>scene.add(g));
+let cur=G.base,shadow=true;
+function add(m,par){m.castShadow=shadow;m.receiveShadow=true;(par||cur).add(m);return m}
+function B(x1,y1,z1,x2,y2,z2,mat,par){const m=new THREE.Mesh(UNIT,mat);m.scale.set(Math.max(Math.abs(x2-x1),.001),Math.max(Math.abs(y2-y1),.001),Math.max(Math.abs(z2-z1),.001));m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);return add(m,par)}
+function boxUV(g){const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));let u,v;if(ay>=ax&&ay>=az){u=p.getX(i);v=p.getZ(i)}else if(ax>=az){u=p.getZ(i);v=p.getY(i)}else{u=p.getX(i);v=p.getY(i)}uv.setXY(i,u,v)}uv.needsUpdate=true}
+const rbC=new Map();
+function rbGeo(w,h,d,r){r=Math.max(.0004,Math.min(r,Math.min(w,h,d)/2-.0004));const k=[w,h,d,r].map(v=>v.toFixed(4)).join();let g=rbC.get(k);if(!g){g=new RoundedBoxGeometry(w,h,d,r>.025?4:2,r);boxUV(g);rbC.set(k,g)}return g}
+function RB(x1,y1,z1,x2,y2,z2,mat,r=.01,par){const w=Math.max(Math.abs(x2-x1),.002),h=Math.max(Math.abs(y2-y1),.002),d=Math.max(Math.abs(z2-z1),.002);const m=new THREE.Mesh(rbGeo(w,h,d,r),mat);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);return add(m,par)}
+const geoC={};
+function cyl(x,y,z,rt,rb,h,mat,seg=28,par){const k=rt+'|'+rb+'|'+seg;const g=geoC[k]||(geoC[k]=new THREE.CylinderGeometry(rt,rb,1,seg));const m=new THREE.Mesh(g,mat);m.scale.y=h;m.position.set(x,y+h/2,z);return add(m,par)}
+function sph(x,y,z,r,mat,par){const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,20),mat);m.position.set(x,y,z);return add(m,par)}
+function torus(x,y,z,R,r,mat,rx=Math.PI/2,par){const t=new THREE.Mesh(new THREE.TorusGeometry(R,r,12,72),mat);t.rotation.x=rx;t.position.set(x,y,z);return add(t,par)}
+function rrPath(p,w,d,rT,rB){const x=-w/2,y=-d/2;rT=Math.max(.001,Math.min(rT,w/2-.0005,d/2-.0005));rB=Math.max(.001,Math.min(rB,w/2-.0005,d/2-.0005));
+  p.moveTo(x+rB,y);p.lineTo(x+w-rB,y);p.absarc(x+w-rB,y+rB,rB,-Math.PI/2,0,false);p.lineTo(x+w,y+d-rT);p.absarc(x+w-rT,y+d-rT,rT,0,Math.PI/2,false);p.lineTo(x+rT,y+d);p.absarc(x+rT,y+d-rT,rT,Math.PI/2,Math.PI,false);p.lineTo(x,y+rB);p.absarc(x+rB,y+rB,rB,Math.PI,Math.PI*1.5,false);return p}
+function ext(shape,depth,mat,x,y0,z,bev=0,par){const g=new THREE.ExtrudeGeometry(shape,{depth:Math.max(.001,depth-2*bev),bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:18});const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(x,y0+bev,z);return add(m,par)}
+/* open vessel: outer w×d, wall t, inner radius ri, solid bottom of height bot */
+function vessel(cx,cz,w,d,y0,y1,t,r,ri,bot,mat,inner){const s=rrPath(new THREE.Shape(),w,d,r,r);s.holes.push(rrPath(new THREE.Path(),w-2*t,d-2*t,ri,ri));ext(s,y1-y0,mat,cx,y0,cz,.004);RB(cx-(w-t)/2,y0,cz-(d-t)/2,cx+(w-t)/2,y0+bot,cz+(d-t)/2,inner||mat,Math.min(ri,bot/2))}
+/* rounded plate on a wall: centre (cx,cy,cz) on the wall face, normal along ±x or ±z */
+function plate(cx,cy,cz,w,h,r,t,mat,nx,nz){const g=new THREE.ExtrudeGeometry(rrPath(new THREE.Shape(),w,h,r,r),{depth:t,bevelEnabled:false,curveSegments:14});const m=new THREE.Mesh(g,mat);m.rotation.y=nx?(nx>0?Math.PI/2:-Math.PI/2):(nz>0?0:Math.PI);m.position.set(cx,cy,cz);return add(m)}
+function flat(x1,z1,x2,z2,y,mat,s,par=G.base){const w=x2-x1,d=z2-z1,g=new THREE.PlaneGeometry(w,d),uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,((x1+x2)/2+p.getX(i))/s,((z1+z2)/2-p.getY(i))/s);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set((x1+x2)/2,y,(z1+z2)/2);m.receiveShadow=true;par.add(m);return m}
+function ceil(x1,z1,x2,z2){const m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),MAT.ceil);m.rotation.x=Math.PI/2;m.position.set((x1+x2)/2,H-.002,(z1+z2)/2);m.receiveShadow=true;G.ceil.add(m)}
+function split(a1,a2,y1,y2,ops){const xs=[a1,a2];ops.forEach(o=>{if(o.b>a1&&o.a<a2)xs.push(Math.max(a1,o.a),Math.min(a2,o.b))});const u=[...new Set(xs)].sort((p,q)=>p-q),out=[];
+  for(let i=0;i<u.length-1;i++){const s=u[i],e=u[i+1];if(e-s<1e-4)continue;const m=(s+e)/2;const cv=ops.filter(o=>o.a<m&&o.b>m).map(o=>[Math.max(y1,o.y0),Math.min(y2,o.y1)]).filter(c=>c[1]>c[0]).sort((p,q)=>p[0]-q[0]);let y=y1;cv.forEach(c=>{if(c[0]>y)out.push([s,e,y,c[0]]);y=Math.max(y,c[1])});if(y<y2)out.push([s,e,y,y2])}return out}
+/* skirting boards and ceiling cornices follow every wall face that looks into a room */
+const SKR=[[0,0,3.1,5.6],[0,5.72,3.1,11.32],[3.22,5.62,8.9,6.74],[3.22,6.74,7.19,6.97],[6.42,6.97,7.19,9.19],[3.22,7.07,6.32,11.32],[6.42,9.19,8.9,11.32]];
+const inRoom=(x,z)=>SKR.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d);
+const CORN=(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,-.075);s.lineTo(.008,-.075);s.lineTo(.008,-.062);s.quadraticCurveTo(.014,-.014,.062,-.008);s.lineTo(.075,-.008);s.lineTo(.075,0);s.lineTo(0,0);return new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:8})})();
+function skirt(ax,f,n,a,b){if(ax==='x')B(a,0,f,b,.07,f+n*.012,MAT.trim,G.base);else B(f,0,a,f+n*.012,.07,b,MAT.trim,G.base)}
+function corn(ax,f,n,a,b){const m=new THREE.Mesh(CORN,MAT.trim);m.scale.z=b-a;if(ax==='x'){if(n>0){m.rotation.y=-Math.PI/2;m.position.set(b,H,f)}else{m.rotation.y=Math.PI/2;m.position.set(a,H,f)}}else{if(n>0)m.position.set(f,H,a);else{m.rotation.y=Math.PI;m.position.set(f,H,b)}}m.receiveShadow=true;G.high.add(m)}
+function wall(x1,z1,x2,z2,ops=[]){const ax=(x2-x1)>=(z2-z1)?'x':'z';
+  split(ax==='x'?x1:z1,ax==='x'?x2:z2,0,H,ops).forEach(([a,b,p,q])=>{if(ax==='x')B(a,p,z1,b,q,z2,wallMats,G.wall);else B(x1,p,a,x2,q,b,wallMats,G.wall);
+    const m=(a+b)/2;[[ax==='x'?z1:x1,-1],[ax==='x'?z2:x2,1]].forEach(([f,n])=>{const ok=ax==='x'?inRoom(m,f+n*.06):inRoom(f+n*.06,m);if(!ok)return;if(p===0&&b-a>.05)skirt(ax,f,n,a,b);if(q===H)corn(ax,f,n,a,b)})})}
+function skin(ax,f,n,a1,a2,y1,y2,mat,ops=[],s=0,off=.004){split(a1,a2,y1,y2,ops).forEach(([a,b,p,q])=>{const g=new THREE.PlaneGeometry(b-a,q-p),ca=(a+b)/2,cy=(p+q)/2;
+  const dir=ax==='x'?(n>0?1:-1):(n>0?-1:1);if(s){const uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(ca+ps.getX(i)*dir)/s,(cy+ps.getY(i))/s)}
+  const m=new THREE.Mesh(g,mat);m.receiveShadow=true;if(ax==='x'){m.position.set(ca,cy,f+n*off);m.rotation.y=n>0?0:Math.PI}else{m.position.set(f+n*off,cy,ca);m.rotation.y=n>0?Math.PI/2:-Math.PI/2}G.wall.add(m)})}
+function win(a1,a2,t1,t2,y0,y1,inS,divs,o={}){const tc=(t1+t2)/2,f=.065,d=.07,z1=tc-d/2,z2=tc+d/2,k=cur;cur=G.wall;
+  RB(a1,y0,z1,a2,y0+f,z2,MAT.frame,.006);RB(a1,y1-f,z1,a2,y1,z2,MAT.frame,.006);RB(a1,y0,z1,a1+f,y1,z2,MAT.frame,.006);RB(a2-f,y0,z1,a2,y1,z2,MAT.frame,.006);
+  const xs=[a1+f];divs.forEach(t=>{const x=a1+(a2-a1)*t;RB(x-f/2,y0,z1,x+f/2,y1,z2,MAT.frame,.006);xs.push(x-f/2,x+f/2)});xs.push(a2-f);
+  const zi=tc+inS*.03,s=.045;
+  for(let i=0;i<xs.length;i+=2){const xa=xs[i],xb=xs[i+1];
+    RB(xa,y0+f,zi-.025,xb,y0+f+s,zi+.025,MAT.frame,.006);RB(xa,y1-f-s,zi-.025,xb,y1-f,zi+.025,MAT.frame,.006);RB(xa,y0+f,zi-.025,xa+s,y1-f,zi+.025,MAT.frame,.006);RB(xb-s,y0+f,zi-.025,xb,y1-f,zi+.025,MAT.frame,.006);
+    const gm=new THREE.Mesh(UNIT,MAT.glass);gm.scale.set(xb-xa-2*s,y1-y0-2*f-2*s,.01);gm.position.set((xa+xb)/2,(y0+y1)/2,zi);G.wall.add(gm);
+    if(o.handles!==false&&xb-xa>.3)RB(xb-s/2-.012,(y0+y1)/2-.07,zi+inS*.025,xb-s/2+.012,(y0+y1)/2+.07,zi+inS*.05,MAT.frame,.006)}
+  if(o.panel)RB(a1+f,y0+f,tc-.018,a2-f,.9,tc+.018,MAT.frame,.006);
+  if(o.sill!==false)RB(a1-.05,y0-.03,tc,a2+.05,y0,(inS>0?t2:t1)+inS*.07,MAT.trim,.006);
+  cur=k}
+function door(ax,a1,a2,t1,t2,h,o={}){const{hinge='b',dir=1,ang=0,leaf=MAT.door,cs=MAT.trim}=o,k=cur;cur=G.wall;
+  [t1,t2].forEach((t,i)=>{const s=i?1:-1,u=t,v=t+s*.014;if(ax==='x'){B(a1-.07,0,u,a1,h+.07,v,cs);B(a2,0,u,a2+.07,h+.07,v,cs);B(a1-.07,h,u,a2+.07,h+.07,v,cs)}else{B(u,0,a1-.07,v,h+.07,a1,cs);B(u,0,a2,v,h+.07,a2+.07,cs);B(u,h,a1-.07,v,h+.07,a2+.07,cs)}});
+  const w=a2-a1-.03,sg=hinge==='a'?1:-1,g=new THREE.Group(),ha=hinge==='a'?a1+.015:a2-.015,tt=dir>0?t2-.025:t1+.025;cur=g;
+  if(ax==='x'){g.position.set(ha,0,tt);RB(sg*w,.006,-.02,0,h-.01,.02,leaf,.004);B(sg*(w-.17),.985,-.07,sg*(w-.05),1.0,.07,MAT.black);B(sg*(w-.075),.96,-.03,sg*(w-.045),1.025,.03,MAT.black);g.rotation.y=ang*(hinge==='a'?-dir:dir)}
+  else{g.position.set(tt,0,ha);RB(-.02,.006,sg*w,.02,h-.01,0,leaf,.004);B(-.07,.985,sg*(w-.17),.07,1.0,sg*(w-.05),MAT.black);B(-.03,.96,sg*(w-.075),.03,1.025,sg*(w-.045),MAT.black);g.rotation.y=ang*(hinge==='a'?dir:-dir)}
+  G.wall.add(g);cur=k}
+function radiator(x1,x2,z,s){const k=cur;cur=G.base;RB(x1,.16,z+s*.05,x2,.66,z+s*.13,MAT.rad,.012);shadow=false;for(let y=.2;y<.63;y+=.045)B(x1+.012,y,z+s*.131,x2-.012,y+.005,z+s*.1316,MAT.radL);shadow=true;cur=k}
+function curtain(x1,x2,z,s,mat,folds,off=.1){const w=x2-x1,h=2.4,g=new THREE.PlaneGeometry(w,h,Math.max(16,Math.round(w*50)),1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin((p.getX(i)/w+.5)*Math.PI*2*folds)*.035);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.position.set((x1+x2)/2,.03+h/2,z+s*off);m.castShadow=!mat.transparent;m.receiveShadow=true;G.high.add(m)}
+function rod(x1,x2,z,s){B(x1,2.43,z+s*.06,x2,2.46,z+s*.15,MAT.trim,G.high)}
+function chair(x,z,rot,seat=MAT.wood){const g=new THREE.Group(),k=cur;g.position.set(x,0,z);g.rotation.y=rot;cur.add(g);cur=g;
+  RB(-.21,.43,-.21,.21,.47,.21,seat,.018);[[-.17,-.17],[-.17,.17],[.17,-.17],[.17,.17]].forEach(([a,b])=>cyl(a,0,b,.016,.012,.43,MAT.leg,12));
+  const sh=new THREE.Shape();sh.absarc(0,0,.34,Math.PI-.55,Math.PI+.55,false);sh.absarc(0,0,.315,Math.PI+.55,Math.PI-.55,true);sh.closePath();ext(sh,.2,seat,.13,.64,0,.004);
+  [-.15,.15].forEach(b=>cyl(-.195,.47,b,.012,.012,.3,MAT.leg,10));cur=k;return g}
+function books(x1,x2,y,z,maxH){let x=x1;shadow=false;while(x<x2-.06){const r=rnd();if(r<.22){x+=.12+rnd()*.2;continue}if(r<.27){cyl(x+.06,y,z+.1,.05,.04,.12+rnd()*.1,rnd()<.5?MAT.art1:MAT.ceramic,20);x+=.16;continue}const w=.02+rnd()*.028,hh=Math.min(maxH,.18+rnd()*.12);B(x,y,z,x+w,y+hh,z+.16+rnd()*.06,bookM[(rnd()*9)|0]);x+=w+.002}shadow=true}
+function shoe(x,y,z,rx,m){const g=new THREE.Group(),k=cur;g.position.set(x,y,z);g.rotation.x=rx;cur.add(g);cur=g;RB(-.045,0,-.13,.045,.025,.13,MAT.shoeB,.01);RB(-.042,.02,-.12,.042,.09,.06,m,.035);RB(-.04,.02,.03,.04,.06,.12,m,.028);cur=k}
+
+/* ---------- lights ---------- */
+const LIGHTS=[];
+function L(x,y,z,i,d){const l=new THREE.PointLight(0xffc995,0,d,2);l.position.set(x,y,z);l.userData.i=i;scene.add(l);LIGHTS.push(l)}
+[[1.55,1.95,8.4,6,8],[1.55,1.45,10.5,4,5],[2.95,1.3,8.4,1,2.5],[1.55,1.95,2.8,6,8],[.4,1.15,2.8,1.6,3],[4.77,1.9,9.2,5,6],[6.05,1.05,10.3,1.2,2.5],[7.66,2.2,10.25,3.5,5],[8.6,1.35,9.95,2,3],[4.8,2.2,6.3,3,5],[6.8,2.2,7.9,2.5,4],[8.1,2.2,6.2,3,4],[8.1,2.2,7.8,3,4],[5.0,1.9,12.2,2.5,4],[6.84,1.3,10.7,1.4,3]].forEach(a=>L(...a));
+const RECTS=[],DAYR=3.2;
+function rect(x,y,z,w,h,tz){const r=new THREE.RectAreaLight(0xeaf1f8,DAYR,w,h);r.position.set(x,y,z);r.lookAt(x,y,tz);scene.add(r);RECTS.push(r)}
+rect(1.6,1.55,.02,1.7,1.4,1);rect(1.55,1.55,11.3,1.7,1.4,10);rect(5.03,1.52,11.3,1.27,1.35,10);rect(4.06,1.1,11.3,.68,2.2,10);rect(7.57,1.55,11.3,1.45,1.34,10);rect(4.78,1.74,12.77,2.9,1.48,11);
+
+/* ---------- shell ---------- */
+B(-.3,-.14,-.3,3.3,0,11.62,MAT.slab,G.base);B(3.3,-.14,5.42,9.1,0,11.62,MAT.slab,G.base);B(3.3,-.14,11.62,6.27,0,12.89,MAT.slab,G.base);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),std('#ddd5ca',1));ground.rotation.x=-Math.PI/2;ground.position.set(4.4,-.141,6.4);ground.receiveShadow=true;scene.add(ground);
+flat(0,0,3.10,11.32,.002,floorMat,2.4);flat(3.10,5.42,8.90,11.32,.002,floorMat,2.4);
+flat(7.19,5.62,8.90,6.74,.005,MAT.vest,1.2);flat(7.27,6.82,8.90,8.82,.005,MAT.bathF,1.2);flat(3.40,11.62,6.17,12.79,.062,MAT.balcF,2.4);
+B(3.40,0,11.62,6.17,.06,12.79,MAT.slab,G.base);
+wall(-.3,-.3,0,11.62);
+wall(0,-.3,3.3,0,[{a:.75,b:2.45,y0:.85,y1:2.25}]);
+wall(3.1,-.3,3.3,5.62);
+wall(3.1,5.42,9.1,5.62);
+wall(8.9,5.42,9.1,11.62,[{a:5.74,b:6.62,y0:0,y1:2.07}]);
+wall(-.3,11.32,9.1,11.62,[{a:.7,b:2.4,y0:.85,y1:2.25},{a:3.72,b:4.4,y0:0,y1:2.2},{a:4.4,b:5.67,y0:.85,y1:2.2},{a:6.85,b:8.3,y0:.88,y1:2.22}]);
+wall(0,5.6,3.1,5.72,[{a:2.15,b:2.9,y0:0,y1:2.05}]);
+wall(3.1,5.6,3.22,11.32,[{a:5.78,b:6.92,y0:0,y1:2.15}]);
+wall(3.22,6.97,6.42,7.07,[{a:5.5,b:6.25,y0:0,y1:2.05}]);
+wall(6.32,7.07,6.42,11.32);
+wall(7.19,6.74,8.9,6.82);
+wall(7.19,6.74,7.27,9.19,[{a:7.12,b:7.82,y0:0,y1:2.05}]);
+wall(7.27,8.82,8.9,9.19);
+B(6.42,2.1,9.07,7.19,H,9.19,wallMats,G.wall);
+wall(3.3,11.62,3.4,12.89);wall(6.17,11.62,6.27,12.89);
+B(3.3,0,12.79,6.27,1.0,12.89,wallMats,G.wall);
+win(.75,2.45,-.3,0,.85,2.25,1,[1/3,2/3]);
+win(.7,2.4,11.32,11.62,.85,2.25,-1,[1/3,2/3]);
+win(3.72,4.4,11.32,11.62,0,2.2,-1,[],{sill:false,panel:true});
+win(4.4,5.67,11.32,11.62,.85,2.2,-1,[.5]);
+win(6.85,8.3,11.32,11.62,.88,2.22,-1,[.5]);
+win(3.3,6.27,12.79,12.89,1.0,2.48,-1,[.25,.5,.75],{sill:false,handles:false});
+door('x',2.15,2.9,5.6,5.72,2.05,{hinge:'b',dir:-1,ang:1.45});
+door('x',5.5,6.25,6.97,7.07,2.05,{hinge:'b',dir:1,ang:1.35});
+door('z',7.12,7.82,7.19,7.27,2.05,{hinge:'b',dir:-1,ang:.4});
+door('z',5.74,6.62,8.9,9.1,2.07,{hinge:'a',dir:-1,ang:0,cs:MAT.black});
+[[0,0,3.1,5.6],[0,5.72,3.1,11.32],[3.22,5.62,8.9,6.74],[3.22,6.74,7.19,6.97],[6.42,6.97,7.19,9.19],[3.22,7.07,6.32,11.32],[7.27,6.82,8.9,8.82],[6.42,9.19,8.9,11.32],[3.3,11.62,6.27,12.89]].forEach(r=>ceil(...r));
+skin('z',0,1,0,5.6,0,H,MAT.accB);
+skin('z',3.1,-1,6.92,11.32,0,H,MAT.accL);
+skin('z',3.22,1,7.07,11.32,0,H,MAT.accG);
+skin('z',6.42,1,9.19,11.32,0,H,MAT.kWall);skin('x',9.19,1,7.19,8.9,0,H,MAT.kWall);skin('x',11.32,-1,6.42,8.9,0,H,MAT.kWall,[{a:6.85,b:8.3,y0:.88,y1:2.22}]);skin('z',8.9,-1,9.19,11.32,0,H,MAT.kWall);
+skin('x',6.82,1,7.27,8.9,0,H,MAT.bathW,[],1.2);skin('z',8.9,-1,6.82,8.82,0,H,MAT.bathW,[],1.2);skin('x',8.82,-1,7.27,8.9,0,H,MAT.bathS,[],.6);skin('z',7.27,1,6.82,8.82,0,H,MAT.bathW,[{a:7.12,b:7.82,y0:0,y1:2.05}],1.2);
+skin('z',8.9,-1,9.19,10.71,.9,1.45,MAT.zel,[],.6,.008);
+skin('z',6.17,-1,11.62,12.79,.06,H,MAT.slat,[],.9);skin('z',3.4,1,11.62,12.79,.06,H,MAT.slat,[],.9);
+
+/* ---------- furniture sets: 0 soft modern, 1 japandi, 2 neoclassic; tagged groups are shown by set and by guest layout ---------- */
+const TG=[];
+function tg(par,o){const g=new THREE.Group();Object.assign(g.userData,o);par.add(g);TG.push(g);return g}
+const FG=[0,1,2].map(s=>({base:tg(G.base,{fs:s}),high:tg(G.high,{fs:s}),tall:tg(G.tall,{fs:s}),wall:tg(G.wall,{fs:s})}));
+function grp(x,z,rot){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;cur.add(g);return g}
+function chairJ(x,z,rot){const g=grp(x,z,rot),k=cur;cur=g;RB(-.2,.42,-.2,.2,.455,.2,MAT.wood,.012);[[-.17,-.17],[-.17,.17],[.17,-.17],[.17,.17]].forEach(([a,b])=>cyl(a,0,b,.018,.015,.42,MAT.wood,12));
+  [-.17,.17].forEach(b=>cyl(-.185,.455,b,.015,.015,.36,MAT.wood,12));RB(-.205,.72,-.19,-.163,.8,.19,MAT.wood,.01);[-.09,-.03,.03,.09].forEach(b=>cyl(-.185,.455,b,.008,.008,.27,MAT.wood,8));cur=k;return g}
+function chairN(x,z,rot){const g=grp(x,z,rot),k=cur;cur=g;RB(-.21,.4,-.21,.21,.5,.21,MAT.headG,.03);[[-.18,-.18],[-.18,.18],[.18,-.18],[.18,.18]].forEach(([a,b])=>cyl(a,0,b,.02,.013,.4,MAT.woodD,12));
+  RB(-.235,.47,-.2,-.165,.98,.2,MAT.headG,.035).rotation.z=.08;cur=k;return g}
+function chairS(s,x,z,rot){return s===0?chair(x,z,rot):s===1?chairJ(x,z,rot):chairN(x,z,rot)}
+/* japandi bed: wooden platform, low slatted headboard */
+function bedJ(xw,z1,z2,L,pl,e=.04){const x0=xw+.06,x1=x0+L+.06,zm=(z1+z2)/2,n=z2-z1>1.2?2:1,pw=(z2-z1-.12)/n;
+  RB(x0,.06,z1-e,x1,.26,z2+e,MAT.wood,.012);shadow=false;B(x0+.05,0,z1+.04,x1-.05,.06,z2-.04,MAT.woodD);shadow=true;
+  RB(xw+.004,.06,z1-e,xw+.06,.84,z2+e,MAT.wood,.012);shadow=false;for(let z=z1-e+.1;z<z2+e-.05;z+=.1)B(xw+.06,.3,z-.003,xw+.0615,.8,z+.003,MAT.woodD);shadow=true;
+  RB(x0+.02,.26,z1+.01,x1-.03,.47,z2-.01,MAT.bedding,.06);RB(x0+.55,.43,z1,x1-.01,.51,z2,MAT.bedding,.04);RB(x1-.5,.45,z1-.006,x1-.22,.52,z2+.006,MAT.throw,.02);
+  for(let i=0;i<n;i++){const a=z1+.06+i*pw;RB(x0+.04,.46,a+.02,x0+.2,.68,a+pw-.02,MAT.bedding,.06).rotation.z=.2}
+  RB(x0+.2,.47,zm-.14,x0+.3,.66,zm+.14,pl,.05).rotation.z=.22}
+function nightJ(xw,z){RB(xw+.02,0,z,xw+.42,.42,z+.4,MAT.wood,.01);shadow=false;B(xw+.4205,.07,z+.04,xw+.422,.33,z+.36,MAT.woodD);shadow=true;cyl(xw+.2,.42,z+.12,.04,.05,.12,MAT.ceramic,20)}
+/* neoclassic bed: tall framed headboard with carriage buttons, upholstered base on turned legs */
+const BTN=new THREE.SphereGeometry(.013,10,8);function btn(x,y,z){const m=new THREE.Mesh(BTN,MAT.head);m.position.set(x,y,z);add(m)}
+function bedN(xw,z1,z2,L,pl,Hh=1.42,e=.06){const x0=xw+.12,x1=x0+L,zm=(z1+z2)/2,n=z2-z1>1.2?2:1,pw=(z2-z1-.12)/n;
+  RB(xw+.004,.2,z1-e,xw+.07,Hh+.04,z2+e,MAT.woodD,.012);RB(xw+.04,.28,z1-e+.04,xw+.12,Hh-.04,z2+e-.04,MAT.head,.05);
+  shadow=false;let r=0;for(let y=.5;y<Hh-.1;y+=.19,r++)for(let z=z1-e+.14+(r%2)*.1;z<z2+e-.1;z+=.2)btn(xw+.118,y,z);shadow=true;
+  RB(x0,.12,z1,x1,.38,z2,MAT.head,.02);[[x0+.07,z1+.07],[x0+.07,z2-.07],[x1-.07,z1+.07],[x1-.07,z2-.07]].forEach(([x,z])=>cyl(x,0,z,.032,.02,.12,MAT.woodD,14));
+  RB(x0+.03,.37,z1+.03,x1-.03,.58,z2-.03,MAT.bedding,.06);RB(x0+.6,.52,z1-.01,x1+.01,.62,z2+.01,MAT.bedding,.05);RB(x1-.55,.55,z1-.03,x1-.25,.64,z2+.03,MAT.throw,.02);
+  for(let i=0;i<n;i++){const a=z1+.06+i*pw;RB(x0+.03,.56,a+.01,x0+.17,1.02,a+pw-.01,MAT.bedding,.07).rotation.z=.18;RB(x0+.16,.57,a+.07,x0+.29,.9,a+pw-.07,MAT.bedding,.07).rotation.z=.24}
+  RB(x0+.3,.58,zm-.17,x0+.41,.84,zm+.17,pl,.05).rotation.z=.28}
+function nightN(xw,z){RB(xw+.02,.16,z,xw+.47,.6,z+.44,MAT.robe,.01);shadow=false;B(xw+.47,.375,z+.03,xw+.4715,.38,z+.41,MAT.woodD);shadow=true;[.27,.49].forEach(y=>sph(xw+.48,y,z+.22,.014,MAT.metal));RB(xw+.01,.6,z-.01,xw+.48,.625,z+.45,MAT.robe,.006);
+  [[xw+.06,z+.05],[xw+.06,z+.39],[xw+.43,z+.05],[xw+.43,z+.39]].forEach(([x,zz])=>cyl(x,0,zz,.02,.012,.16,MAT.woodD,12))}
+/* wall mouldings (neoclassic only): a rectangle of thin profiles on a wall face */
+function mold(ax,f,n,a1,a2,y1,y2,mat){const w=.04,t=.016,k=cur;cur=FG[2].wall;const p=Math.min(f,f+n*t),q=Math.max(f,f+n*t);
+  if(ax==='z'){RB(p,y2-w,a1,q,y2,a2,mat,.006);RB(p,y1,a1,q,y1+w,a2,mat,.006);RB(p,y1+w,a1,q,y2-w,a1+w,mat,.006);RB(p,y1+w,a2-w,q,y2-w,a2,mat,.006)}
+  else{RB(a1,y2-w,p,a2,y2,q,mat,.006);RB(a1,y1,p,a2,y1+w,q,mat,.006);RB(a1,y1+w,p,a1+w,y2-w,q,mat,.006);RB(a2-w,y1+w,p,a2,y2-w,q,mat,.006)}cur=k}
+
+/* ---------- bedroom ---------- */
+cur=FG[0].base;
+RB(.01,.3,1.9,.11,1.28,3.7,MAT.head,.03);for(let i=0;i<8;i++){const z=1.915+i*.2213;RB(.09,.32,z+.004,.155,1.25,z+.218,MAT.head,.03)}
+RB(.13,.08,1.97,2.24,.36,3.63,MAT.head,.035);RB(.16,.35,2.0,2.2,.56,3.6,MAT.bedding,.06);RB(.78,.5,1.95,2.25,.61,3.65,MAT.bedding,.05);RB(1.78,.52,1.935,2.08,.63,3.665,MAT.throw,.03);
+[[2.07,2.77],[2.83,3.53]].forEach(([a,b])=>{RB(.17,.55,a,.33,.93,b,MAT.bedding,.075).rotation.z=.32});
+RB(.31,.56,2.27,.43,.84,2.62,MAT.p3,.06).rotation.z=.28;RB(.31,.56,2.98,.43,.84,3.33,MAT.p2,.06).rotation.z=.28;
+[1.4,3.75].forEach(z=>{RB(.02,.14,z,.46,.52,z+.45,MAT.wood,.012);shadow=false;B(.46,.33,z+.02,.462,.335,z+.43,MAT.woodD);shadow=true;RB(.455,.41,z+.17,.47,.422,z+.28,MAT.metal,.005);[[.06,z+.05],[.06,z+.4],[.42,z+.05],[.42,z+.4]].forEach(([x,zz])=>cyl(x,0,zz,.014,.011,.14,MAT.leg,10))});
+shadow=false;RB(.95,0,1.45,2.85,.012,4.15,MAT.rug,.006);shadow=true;
+cur=FG[1].base;bedJ(0,1.97,3.63,2.1,MAT.p3);nightJ(0,1.43);nightJ(0,3.77);shadow=false;RB(.9,0,1.3,2.9,.012,4.3,MAT.rug2,.006);shadow=true;
+cur=FG[2].base;bedN(0,1.97,3.63,2.05,MAT.p3,1.45,.08);nightN(0,1.405);nightN(0,3.755);shadow=false;RB(.95,0,1.45,2.85,.01,4.15,MAT.rug2,.006);RB(1.03,0,1.53,2.77,.013,4.07,MAT.rug,.006);shadow=true;
+mold('z',0,1,.3,1.2,1.0,2.22,MAT.accB);mold('z',0,1,1.4,4.2,1.62,2.22,MAT.accB);mold('z',0,1,4.4,4.92,1.0,2.22,MAT.accB);
+[[1.6,2.85],[3.05,4.3]].forEach(([a,b])=>{mold('z',3.1,-1,a,b,1.0,2.22,MAT.wall);mold('z',3.1,-1,a,b,.16,.82,MAT.wall)});
+cur=G.tall;RB(0,0,4.98,2.02,H,5.6,MAT.robe,.006);shadow=false;B(.68,.06,4.975,1.34,2.4,4.977,MAT.mirror);[.674,1.346].forEach(x=>B(x-.003,.02,4.972,x+.003,2.46,4.976,MAT.woodD));shadow=true;cur=G.base;
+RB(2.58,.72,.2,3.08,.76,1.3,MAT.wood,.008);[[2.62,.24],[2.62,1.26],[3.04,.24],[3.04,1.26]].forEach(([x,z])=>cyl(x,0,z,.016,.012,.72,MAT.leg,10));
+{const vm=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.012,56),MAT.mirror);vm.rotation.z=Math.PI/2;vm.position.set(3.092,1.4,.75);G.high.add(vm);torus(3.09,1.4,.75,.303,.012,MAT.metal,0,G.high).rotation.y=Math.PI/2}
+cyl(2.25,0,.75,.2,.2,.44,MAT.p2,36);
+radiator(1.05,2.15,0,1);rod(.05,3.05,0,1);curtain(.05,.72,0,1,MAT.curtB,3);curtain(2.48,3.05,0,1,MAT.curtB,3);curtain(.72,2.48,0,1,MAT.tulle,7,.07);
+
+/* ---------- living ---------- */
+cur=G.base;
+RB(0,0,5.72,2.02,.78,6.1,MAT.robe,.006);shadow=false;[.505,1.01,1.515].forEach(x=>B(x-.003,.03,6.1,x+.003,.76,6.103,MAT.woodD));shadow=true;RB(0,.78,5.72,2.02,.81,6.12,MAT.wood,.005);
+cur=G.tall;RB(0,.81,5.72,.03,H,6.1,MAT.robe,.003);RB(1.99,.81,5.72,2.02,H,6.1,MAT.robe,.003);RB(.995,.81,5.72,1.025,H,6.1,MAT.robe,.003);RB(0,2.4,5.72,2.02,H,6.1,MAT.robe,.003);
+[1.22,1.62,2.02].forEach(y=>RB(.03,y,5.72,1.99,y+.03,6.08,MAT.wood,.004));
+[[.81,.36],[1.25,.34],[1.65,.34]].forEach(([y,m])=>{books(.05,.98,y,5.76,m);books(1.04,1.97,y,5.76,m)});cur=FG[0].base;
+{const S=MAT.sofa;RB(.04,.1,7.27,.95,.42,9.53,S,.04);RB(.04,.1,7.25,.95,.66,7.47,S,.07);RB(.04,.1,9.33,.95,.66,9.55,S,.07);RB(.04,.38,7.45,.27,.84,9.35,S,.07);
+ RB(.25,.4,7.47,.93,.56,8.39,S,.06);RB(.25,.4,8.41,.93,.56,9.33,S,.06);RB(.27,.53,7.49,.47,.95,8.38,S,.08).rotation.z=.16;RB(.27,.53,8.42,.47,.95,9.31,S,.08).rotation.z=.16;
+ RB(.43,.55,7.56,.57,.89,7.96,MAT.p1,.07).rotation.z=.24;RB(.43,.55,8.92,.57,.89,9.3,MAT.p2,.07).rotation.z=.24;
+ [[.1,7.33],[.1,9.47],[.89,7.33],[.89,9.47]].forEach(([x,z])=>cyl(x,0,z,.018,.014,.1,MAT.leg,10))}
+shadow=false;RB(.5,0,7.1,2.6,.01,9.7,MAT.rug2,.005);RB(.56,0,7.16,2.54,.014,9.64,MAT.rug,.005);shadow=true;
+cyl(1.7,.36,8.4,.4,.4,.035,MAT.wood,56);cyl(1.7,0,8.4,.16,.22,.36,MAT.woodD,48);cyl(1.58,.395,8.3,.05,.04,.2,MAT.ceramic,24);RB(1.76,.395,8.42,1.96,.43,8.64,MAT.p3,.004);
+[0,1].forEach(s=>{cur=FG[s].tall;for(let z=7.3;z<9.5;z+=.075)RB(3.055,0,z,3.098,H,z+.042,MAT.wood,.004)});
+cur=FG[1].base;
+{const S=MAT.sofa;RB(.03,.08,7.22,.97,.24,9.58,MAT.wood,.012);shadow=false;B(.08,0,7.27,.92,.08,9.53,MAT.woodD);shadow=true;RB(.03,.24,7.22,.97,.58,7.27,MAT.wood,.01);RB(.03,.24,9.53,.97,.58,9.58,MAT.wood,.01);RB(.03,.24,7.27,.09,.62,9.53,MAT.wood,.01);
+ RB(.1,.24,7.29,.95,.42,8.39,S,.05);RB(.1,.24,8.41,.95,.42,9.51,S,.05);RB(.1,.4,7.3,.3,.84,8.39,S,.07).rotation.z=.14;RB(.1,.4,8.41,.3,.84,9.5,S,.07).rotation.z=.14;
+ RB(.3,.42,7.4,.42,.72,7.8,MAT.p2,.06).rotation.z=.2;RB(.3,.42,9.0,.42,.72,9.4,MAT.p1,.06).rotation.z=.2}
+RB(1.35,.3,7.75,1.95,.35,9.05,MAT.wood,.01);RB(1.38,0,7.8,1.92,.3,7.86,MAT.wood,.006);RB(1.38,0,8.94,1.92,.3,9.0,MAT.wood,.006);cyl(1.6,.35,8.1,.11,.07,.05,MAT.ceramic,32);RB(1.5,.35,8.55,1.78,.38,8.85,MAT.p2,.004);
+shadow=false;RB(.45,0,7.0,2.7,.012,9.8,MAT.rug,.005);shadow=true;
+cur=FG[2].base;
+{const S=MAT.sofa;RB(.04,.14,7.27,.93,.44,9.53,S,.02);[[.1,7.33],[.1,9.47],[.87,7.33],[.87,9.47]].forEach(([x,z])=>cyl(x,0,z,.024,.016,.14,MAT.woodD,14));
+ RB(.04,.14,7.25,.93,.62,7.46,S,.03);RB(.04,.14,9.34,.93,.62,9.55,S,.03);[7.355,9.445].forEach(z=>{const rl=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.89,28),S);rl.rotation.z=Math.PI/2;rl.position.set(.485,.64,z);add(rl)});
+ RB(.04,.42,7.46,.25,1.0,9.34,S,.03);RB(.24,.44,7.47,.92,.58,8.39,S,.04);RB(.24,.44,8.41,.92,.58,9.33,S,.04);
+ RB(.26,.55,7.56,.4,.89,7.96,MAT.p1,.07).rotation.z=.2;RB(.26,.55,8.92,.4,.89,9.3,MAT.p2,.07).rotation.z=.2}
+cyl(1.7,.4,8.4,.42,.42,.03,MAT.marble,64);[0,2.09,4.19].forEach(a=>cyl(1.7+Math.cos(a)*.31,0,8.4+Math.sin(a)*.31,.012,.012,.4,MAT.metal,10));torus(1.7,.385,8.4,.32,.01,MAT.metal);
+cyl(1.58,.43,8.3,.05,.07,.22,MAT.ceramic,24);RB(1.74,.43,8.42,1.98,.46,8.66,MAT.p3,.004);
+shadow=false;RB(.5,0,7.05,2.62,.01,9.75,MAT.rug2,.005);RB(.58,0,7.13,2.54,.013,9.67,MAT.rug,.005);RB(.7,0,7.25,2.42,.0135,9.55,MAT.rug2,.005);RB(.73,0,7.28,2.39,.016,9.52,MAT.rug,.005);shadow=true;
+[[6.3,7.05],[9.75,11.05]].forEach(([a,b])=>{mold('z',0,1,a,b,1.0,2.22,MAT.wall);mold('z',0,1,a,b,.16,.8,MAT.wall)});mold('z',0,1,7.35,9.45,1.0,2.22,MAT.wall);
+mold('z',3.1,-1,7.3,9.5,.78,2.22,MAT.accL);mold('z',3.1,-1,9.8,11.05,1.0,2.22,MAT.accL);mold('z',3.1,-1,9.8,11.05,.16,.8,MAT.accL);
+cur=G.base;
+RB(2.68,.32,7.5,3.05,.66,9.3,MAT.wood,.008);shadow=false;[8.1,8.7].forEach(z=>B(2.677,.34,z-.003,2.68,.64,z+.003,MAT.woodD));shadow=true;
+cur=G.high;RB(3.0,.98,7.79,3.035,1.68,9.01,MAT.screen,.006);B(3.035,1.0,7.86,3.05,1.66,8.94,MAT.led);
+RB(.005,1.25,7.7,.04,1.85,8.25,MAT.woodD,.004);B(.04,1.29,7.74,.045,1.81,8.21,MAT.art1);RB(.005,1.25,8.55,.04,1.85,9.1,MAT.woodD,.004);B(.04,1.29,8.59,.045,1.81,9.06,MAT.art2);cur=FG[0].base;
+RB(1.12,.72,9.95,1.98,.76,11.05,MAT.wood,.008);[[1.19,10.02],[1.19,10.98],[1.91,10.02],[1.91,10.98]].forEach(([x,z])=>cyl(x,0,z,.022,.016,.72,MAT.leg,12));
+chair(.84,10.27,0);chair(.84,10.78,0);chair(2.26,10.27,Math.PI);chair(2.26,10.78,Math.PI);cyl(1.55,.76,10.5,.06,.05,.2,MAT.ceramic,24);
+cur=FG[1].base;cyl(1.55,.72,10.5,.5,.5,.04,MAT.wood,64);cyl(1.55,.06,10.5,.08,.11,.66,MAT.wood,32);RB(1.2,0,10.46,1.9,.06,10.54,MAT.wood,.01);RB(1.51,0,10.15,1.59,.06,10.85,MAT.wood,.01);
+chairJ(.98,10.5,0);chairJ(2.12,10.5,Math.PI);chairJ(1.55,9.93,-Math.PI/2);chairJ(1.55,10.96,Math.PI/2);cyl(1.55,.76,10.5,.07,.05,.18,MAT.ceramic,24);
+cur=FG[2].base;RB(1.12,.72,9.95,1.98,.76,11.05,MAT.wood,.008);RB(1.16,.65,9.99,1.94,.72,11.01,MAT.wood,.004);[[1.19,10.02],[1.19,10.98],[1.91,10.02],[1.91,10.98]].forEach(([x,z])=>cyl(x,0,z,.032,.02,.65,MAT.wood,16));
+chairN(.84,10.27,0);chairN(.84,10.78,0);chairN(2.26,10.27,Math.PI);chairN(2.26,10.78,Math.PI);[10.3,10.7].forEach(z=>{cyl(1.55,.76,z,.035,.045,.05,MAT.metal,16);cyl(1.55,.81,z,.012,.012,.2,MAT.ceramic,10)});
+cur=G.base;
+radiator(.95,2.15,11.32,-1);rod(.05,3.05,11.32,-1);curtain(.05,.66,11.32,-1,MAT.curt,3);curtain(2.44,3.05,11.32,-1,MAT.curt,3);curtain(.66,2.44,11.32,-1,MAT.tulle,7,.07);
+
+/* ---------- guest: layout 0 — one bed and a desk, layout 1 — two single beds; bed styles follow the furniture set ---------- */
+const GL=[0,1].map(t=>({base:tg(G.base,{twin:!!t}),high:tg(G.high,{twin:!!t})})),GB=[0,1].map(t=>[0,1,2].map(s=>tg(G.base,{twin:!!t,fs:s})));
+cur=G.tall;RB(3.22,0,7.07,5.02,H,7.67,MAT.robe,.006);shadow=false;B(4.117,.02,7.67,4.123,2.46,7.674,MAT.woodD);shadow=true;RB(3.98,.9,7.674,4.0,1.5,7.69,MAT.metal,.004);RB(4.24,.9,7.674,4.26,1.5,7.69,MAT.metal,.004);
+cur=GB[0][0];
+RB(3.23,.3,8.37,3.33,1.12,9.93,MAT.headG,.04);RB(3.33,.08,8.42,5.35,.34,9.88,MAT.headG,.035);RB(3.36,.33,8.45,5.32,.54,9.85,MAT.bedding,.06);RB(3.95,.48,8.41,5.36,.585,9.89,MAT.bedding,.05);RB(4.95,.5,8.395,5.24,.6,9.895,MAT.throw,.03);
+[[8.52,9.12],[9.18,9.78]].forEach(([a,b])=>{RB(3.37,.53,a,3.53,.88,b,MAT.bedding,.07).rotation.z=.32});RB(3.5,.54,8.97,3.62,.78,9.33,MAT.p1,.06).rotation.z=.28;
+cur=GB[0][1];bedJ(3.22,8.42,9.88,2.0,MAT.p1);
+cur=GB[0][2];bedN(3.22,8.42,9.88,1.95,MAT.p1,1.2,.03);
+[0,1,2].forEach(s=>{cur=GB[0][s];chairS(s,5.5,10.5,0)});
+cur=GL[0].base;
+[7.95,9.97].forEach(z=>RB(3.22,.5,z,3.6,.535,z+.38,MAT.wood,.006));cyl(3.4,.535,8.14,.05,.04,.14,MAT.ceramic,20);
+RB(5.77,.74,9.95,6.32,.77,11.05,MAT.wood,.008);[[5.81,9.99],[5.81,11.01],[6.28,9.99],[6.28,11.01]].forEach(([x,z])=>cyl(x,0,z,.016,.013,.74,MAT.leg,10));
+RB(5.95,.77,10.4,6.2,.785,10.75,MAT.steel,.004);
+shadow=false;RB(3.95,0,8.1,5.95,.012,10.3,MAT.rug,.005);shadow=true;
+cur=GL[0].high;RB(6.07,1.3,9.95,6.32,1.33,11.05,MAT.wood,.005);books(6.1,6.3,1.33,10.0,.22);
+cur=GB[1][0];
+function single(a,b,p){RB(3.23,.3,a-.02,3.33,1.02,b+.02,MAT.headG,.04);RB(3.33,.08,a,5.33,.34,b,MAT.headG,.035);RB(3.36,.33,a+.03,5.3,.54,b-.03,MAT.bedding,.06);RB(3.95,.48,a-.01,5.34,.585,b+.01,MAT.bedding,.05);RB(4.95,.5,a-.015,5.24,.6,b+.015,MAT.throw,.03);
+  RB(3.37,.53,a+.12,3.53,.86,b-.12,MAT.bedding,.07).rotation.z=.32;RB(3.5,.54,(a+b)/2-.16,3.62,.76,(a+b)/2+.16,p,.06).rotation.z=.28}
+single(8.2,9.1,MAT.p1);single(9.55,10.45,MAT.p2);
+cur=GB[1][1];bedJ(3.22,8.2,9.1,2.0,MAT.p1,.02);bedJ(3.22,9.55,10.45,2.0,MAT.p2,.02);
+cur=GB[1][2];bedN(3.22,8.2,9.1,1.95,MAT.p1,1.2,.02);bedN(3.22,9.55,10.45,1.95,MAT.p2,1.2,.02);
+cur=GL[1].base;
+RB(3.25,.12,9.14,3.65,.56,9.51,MAT.wood,.01);shadow=false;B(3.65,.34,9.16,3.652,.343,9.49,MAT.woodD);shadow=true;RB(3.652,.43,9.28,3.665,.442,9.37,MAT.metal,.004);[[3.29,9.18],[3.29,9.47],[3.61,9.18],[3.61,9.47]].forEach(([x,z])=>cyl(x,0,z,.014,.011,.12,MAT.leg,10));
+cyl(3.42,.56,9.325,.045,.06,.17,MAT.ceramic,24);{const ls=new THREE.Mesh(new THREE.CylinderGeometry(.075,.1,.14,32,1,true),MAT.paper);ls.position.set(3.42,.8,9.325);add(ls)}
+RB(5.92,.1,9.65,6.315,.77,10.65,MAT.wood,.008);shadow=false;[.32,.545].forEach(y=>B(5.917,y,9.67,5.92,y+.005,10.63,MAT.woodD));shadow=true;[.27,.495,.715].forEach(y=>RB(5.905,y,10.06,5.92,y+.012,10.24,MAT.metal,.004));[[5.95,9.68],[5.95,10.62],[6.29,9.68],[6.29,10.62]].forEach(([x,z])=>cyl(x,0,z,.014,.011,.1,MAT.leg,10));
+shadow=false;RB(3.95,0,7.95,5.85,.012,10.75,MAT.rug,.005);shadow=true;
+cur=GL[1].high;RB(6.285,1.22,9.85,6.32,1.76,10.45,MAT.woodD,.004);B(6.28,1.26,9.89,6.285,1.72,10.41,MAT.art2);
+mold('z',3.22,1,8.0,10.6,1.32,2.22,MAT.accG);
+cur=G.base;
+radiator(4.55,5.5,11.32,-1);rod(3.25,6.3,11.32,-1);curtain(4.4,5.67,11.32,-1,MAT.tulle,6,.07);curtain(5.67,6.27,11.32,-1,MAT.curt,3);curtain(3.25,3.7,11.32,-1,MAT.curt,2);
+
+/* ---------- kitchen: hob+oven → sink → dishwasher → fridge column at the window; square table in the corner opposite ---------- */
+cur=G.base;
+B(8.36,0,9.2,8.9,.1,11.31,MAT.blackM);B(8.32,.1,9.2,8.9,.86,10.71,MAT.kLow);
+RB(8.3,.1,9.212,8.32,.24,9.808,MAT.kLow,.003);
+RB(8.312,.25,9.215,8.322,.845,9.805,MAT.steel,.004);RB(8.302,.26,9.228,8.314,.77,9.792,MAT.gBlack,.004);RB(8.302,.782,9.228,8.314,.838,9.792,MAT.gBlack,.003);
+[9.32,9.7].forEach(z=>{const kn=cyl(8.3,.81,z,.015,.015,.016,MAT.steel,20);kn.rotation.z=Math.PI/2;kn.position.set(8.296,.81,z)});
+RB(8.255,.735,9.27,8.272,.752,9.75,MAT.steel,.007);[9.29,9.73].forEach(z=>B(8.272,.738,z-.006,8.302,.749,z+.006,MAT.steel));
+RB(8.3,.1,9.811,8.32,.858,10.257,MAT.kLow,.003);RB(8.3,.1,10.263,8.32,.858,10.707,MAT.kLow,.003);
+cur=FG[0].base;[[9.96,10.11],[10.41,10.56]].forEach(([a,b])=>RB(8.284,.8,a,8.3,.812,b,MAT.metal,.004));cur=G.base;
+cur=G.tall;B(8.32,.1,10.715,8.9,2.42,11.31,MAT.kUp);
+RB(8.3,.1,10.715,8.32,.8,11.305,MAT.kUp,.003);RB(8.3,.806,10.715,8.32,1.88,11.305,MAT.kUp,.003);RB(8.3,1.886,10.715,8.32,2.42,11.305,MAT.kUp,.003);
+cur=FG[0].tall;RB(8.284,.52,10.745,8.3,.76,10.76,MAT.metal,.004);RB(8.284,.88,10.745,8.3,1.3,10.76,MAT.metal,.004);RB(8.284,1.9,10.8,8.3,1.912,11.0,MAT.metal,.004);cur=G.base;
+RB(8.28,.86,9.2,8.9,.9,9.835,MAT.ctop,.004);RB(8.28,.86,10.235,8.9,.9,10.71,MAT.ctop,.004);RB(8.28,.86,9.835,8.37,.9,10.235,MAT.ctop,.002);RB(8.77,.86,9.835,8.9,.9,10.235,MAT.ctop,.002);
+vessel(8.57,10.035,.44,.44,.69,.903,.02,.03,.03,.02,MAT.sink);
+{const zc=10.035;cyl(8.83,.9,zc,.022,.024,.06,MAT.metal,20);const c=new THREE.CatmullRomCurve3([new THREE.Vector3(8.83,.95,zc),new THREE.Vector3(8.83,1.16,zc),new THREE.Vector3(8.8,1.25,zc),new THREE.Vector3(8.72,1.26,zc),new THREE.Vector3(8.66,1.2,zc),new THREE.Vector3(8.655,1.13,zc)]);add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.011,12,false),MAT.metal));RB(8.835,.99,zc+.02,8.85,1.0,zc+.09,MAT.metal,.004)}
+RB(8.33,.9,9.235,8.86,.907,9.785,MAT.gBlack,.003);
+[[8.47,9.37,.05],[8.47,9.65,.04],[8.72,9.37,.04],[8.72,9.65,.06]].forEach(([x,z,r])=>{cyl(x,.907,z,r,r+.004,.014,MAT.blackM,28);cyl(x,.921,z,r*.6,r*.6,.008,MAT.steel,24)});
+[[9.25,9.505],[9.515,9.77]].forEach(([a,b])=>{shadow=false;const y=.93;[8.35,8.84].forEach(x=>B(x-.006,.907,a,x+.006,y,b,MAT.blackM));B(8.35,.907,a,8.84,y,a+.012,MAT.blackM);B(8.35,.907,b-.012,8.84,y,b,MAT.blackM);B(8.35,.907,(a+b)/2-.006,8.84,y,(a+b)/2+.006,MAT.blackM);shadow=true});
+[9.29,9.42,9.58,9.71].forEach(z=>cyl(8.315,.906,z,.016,.016,.02,MAT.steel,20));
+cur=G.high;B(8.57,1.45,9.2,8.9,2.42,10.71,MAT.kUp);
+RB(8.55,1.52,9.212,8.57,2.158,9.808,MAT.kUp,.003);RB(8.5,1.45,9.22,8.57,1.515,9.8,MAT.steel,.004);RB(8.55,1.45,9.811,8.57,2.158,10.257,MAT.kUp,.003);RB(8.55,1.45,10.263,8.57,2.158,10.707,MAT.kUp,.003);
+RB(8.55,2.166,9.212,8.57,2.42,9.958,MAT.kUp,.003);RB(8.55,2.166,9.962,8.57,2.42,10.707,MAT.kUp,.003);
+shadow=false;B(8.6,1.444,9.83,8.64,1.45,10.7,MAT.led);shadow=true;cur=G.base;
+radiator(7.05,8.05,11.32,-1);rod(6.6,8.25,11.32,-1);curtain(6.75,8.25,11.32,-1,MAT.tulle,5,.07);
+skin('x',9.19,1,8.27,8.9,.9,2.42,MAT.zel,[],.6,.008);
+RB(6.44,.72,10.3,7.24,.76,11.1,MAT.wood,.008);[[6.5,10.36],[6.5,11.04],[7.18,10.36],[7.18,11.04]].forEach(([x,z])=>cyl(x,0,z,.022,.016,.72,MAT.leg,12));
+[0,1,2].forEach(s=>{cur=FG[s].base;chairS(s,6.84,10.15,-Math.PI/2);chairS(s,7.38,10.7,Math.PI)});cur=G.base;cyl(6.8,.76,10.74,.12,.07,.06,MAT.ceramic,32);
+
+/* kitchen handles: japandi — wooden edge pulls; neoclassic — shaker frames and knobs */
+function shaker(fx,y1,z1,y2,z2,m,w=.06){const d=.009;shadow=false;RB(fx-d,y2-w,z1+.004,fx,y2-.004,z2-.004,m,.002);RB(fx-d,y1+.004,z1+.004,fx,y1+w,z2-.004,m,.002);RB(fx-d,y1+w,z1+.004,fx,y2-w,z1+w,m,.002);RB(fx-d,y1+w,z2-w,fx,y2-w,z2-.004,m,.002);shadow=true}
+function knob(fx,y,z){const k=cyl(0,0,0,.016,.013,.024,MAT.metal,20);k.rotation.z=Math.PI/2;k.position.set(fx-.012,y,z)}
+cur=FG[1].base;[[10.08,10.24],[10.28,10.44]].forEach(([a,b])=>RB(8.282,.83,a,8.3,.856,b,MAT.wood,.004));
+cur=FG[1].tall;RB(8.282,.5,10.725,8.3,.78,10.75,MAT.wood,.004);RB(8.282,.84,10.725,8.3,1.3,10.75,MAT.wood,.004);RB(8.282,1.9,10.725,8.3,2.2,10.75,MAT.wood,.004);
+cur=FG[1].high;[[9.5,9.7,1.522],[10.07,10.24,1.452],[10.28,10.45,1.452]].forEach(([a,b,y])=>RB(8.532,y,a,8.55,y+.026,b,MAT.wood,.004));
+cur=FG[2].base;shaker(8.3,.1,9.811,.858,10.257,MAT.kLow);shaker(8.3,.1,10.263,.858,10.707,MAT.kLow);knob(8.3,.79,10.2);knob(8.3,.79,10.32);
+cur=FG[2].tall;[[.1,.8],[.806,1.88],[1.886,2.42]].forEach(([a,b])=>shaker(8.3,a,10.715,b,11.305,MAT.kUp));[.72,.95,1.96].forEach(y=>knob(8.3,y,10.77));
+cur=FG[2].high;shaker(8.55,1.52,9.212,2.158,9.808,MAT.kUp);shaker(8.55,1.45,9.811,2.158,10.257,MAT.kUp);shaker(8.55,1.45,10.263,2.158,10.707,MAT.kUp);shaker(8.55,2.166,9.212,2.42,9.958,MAT.kUp,.045);shaker(8.55,2.166,9.962,2.42,10.707,MAT.kUp,.045);
+knob(8.55,1.6,9.74);knob(8.55,1.53,10.2);knob(8.55,1.53,10.32);knob(8.55,2.22,9.9);knob(8.55,2.22,10.02);
+cur=G.base;
+
+/* ---------- bathroom: bath where the shower was, toilet turned to face the bath, washer in the riser corner ---------- */
+cur=G.base;
+vessel(8.085,8.455,1.58,.7,0,.58,.07,.04,.2,.12,MAT.ceramic);
+cur=G.tall;shadow=false;B(8.08,.58,8.135,8.86,2.0,8.147,MAT.glass);shadow=true;RB(8.86,.58,8.125,8.885,2.0,8.158,MAT.metal,.004);cur=G.base;
+cur=G.high;RB(8.84,.76,8.4,8.9,.84,8.5,MAT.metal,.012);RB(8.76,.765,8.44,8.84,.785,8.46,MAT.metal,.008);cyl(8.872,.84,8.45,.011,.011,1.22,MAT.metal,12);B(8.62,2.03,8.443,8.872,2.044,8.457,MAT.metal);cyl(8.63,1.995,8.45,.12,.12,.014,MAT.metal,40);RB(8.84,1.22,8.52,8.875,1.46,8.555,MAT.metal,.012);cur=G.base;
+{const x1=8.43,z1=6.845,z2=7.445,cz=(z1+z2)/2,y=.43;RB(x1,.02,z1,8.885,.86,z2,MAT.wm,.025);const dr=new THREE.Mesh(new THREE.TorusGeometry(.19,.026,16,56),MAT.steel);dr.rotation.y=Math.PI/2;dr.position.set(x1-.01,y,cz);add(dr);const gl=new THREE.Mesh(new THREE.CylinderGeometry(.165,.165,.012,48),MAT.gBlack);gl.rotation.z=Math.PI/2;gl.position.set(x1-.006,y,cz);add(gl);
+ RB(x1-.004,.74,z1+.025,x1+.01,.835,z2-.025,MAT.panelG,.006);RB(x1-.006,.765,z1+.04,x1+.004,.815,z1+.2,MAT.wm,.006);B(x1-.007,.77,cz-.06,x1-.004,.81,cz+.06,MAT.gBlack);const kb=cyl(0,0,0,.025,.025,.02,MAT.steel,24);kb.rotation.z=Math.PI/2;kb.position.set(x1-.012,.79,z2-.09)}
+RB(8.4,.87,6.83,8.9,.91,8.06,MAT.wood,.006);
+RB(8.44,.42,7.47,8.9,.87,8.06,MAT.wood,.006);shadow=false;B(8.437,.64,7.49,8.44,.645,8.04,MAT.woodD);shadow=true;RB(8.425,.775,7.7,8.44,.786,7.84,MAT.metal,.004);RB(8.425,.555,7.7,8.44,.566,7.84,MAT.metal,.004);
+vessel(8.635,7.765,.36,.48,.91,1.03,.014,.06,.05,.02,MAT.ceramic);
+cyl(8.86,.91,7.765,.018,.02,.26,MAT.metal,20);RB(8.72,1.13,7.755,8.875,1.15,7.775,MAT.metal,.008);RB(8.855,1.12,7.79,8.865,1.17,7.84,MAT.metal,.004);
+plate(8.9,1.62,7.765,.6,.84,.1,.006,MAT.led,-1,0);plate(8.894,1.62,7.765,.56,.8,.09,.01,MAT.mirror,-1,0);
+{const cx=8.05,zw=6.82;ext(rrPath(new THREE.Shape(),.22,.4,.04,.11),.25,MAT.ceramic,cx,0,zw+.26,.01);ext(rrPath(new THREE.Shape(),.36,.58,.05,.17),.14,MAT.ceramic,cx,.24,zw+.31,.012);
+ ext(rrPath(new THREE.Shape(),.365,.46,.04,.175),.026,MAT.wm,cx,.38,zw+.38,.007);RB(cx-.18,.38,zw+.005,cx+.18,.8,zw+.17,MAT.ceramic,.03);cyl(cx,.8,zw+.09,.026,.026,.006,MAT.steel,24)}
+cur=G.high;[7.86,8.24].forEach(x=>cyl(x,1.0,6.865,.012,.012,.66,MAT.metal,12));[1.04,1.18,1.32,1.46,1.6].forEach(y=>RB(7.85,y,6.855,8.25,y+.02,6.875,MAT.metal,.009));RB(7.92,1.2,6.878,8.18,1.58,6.9,MAT.bedding,.008);
+RB(7.27,.7,6.98,7.33,.72,7.08,MAT.metal,.004);cyl(7.31,.645,7.03,.055,.055,.1,MAT.bedding,20).rotation.x=Math.PI/2;
+[[7.8,7.3],[8.4,7.3],[8.1,8.4]].forEach(([x,z])=>cyl(x,H-.012,z,.04,.04,.01,MAT.glow,20));cur=G.base;
+shadow=false;RB(7.5,.005,7.86,8.15,.02,8.08,MAT.rug,.006);shadow=true;
+
+/* ---------- hall: shoe cabinet on the right of the door, router on the wall and hooks on the left ---------- */
+cur=G.base;
+{const x1=7.55,x2=8.75,zb=6.74,zf=6.49,xm=8.15;
+ RB(x1,.15,zf,x1+.018,1.03,zb,MAT.shoe,.003);RB(x2-.018,.15,zf,x2,1.03,zb,MAT.shoe,.003);RB(xm-.009,.15,zf,xm+.009,1.03,zb,MAT.shoe,.002);RB(x1,.15,zf,x2,.168,zb,MAT.shoe,.002);RB(x1,.582,zf,x2,.598,zb,MAT.shoe,.002);B(x1,.15,zb-.008,x2,1.03,zb,MAT.shoe);
+ RB(x1-.02,1.03,zf-.02,x2+.02,1.06,zb,MAT.wood,.005);
+ [[x1,xm,.15,.588],[x1,xm,.592,1.03],[xm,x2,.592,1.03]].forEach(([a,b,y1,y2])=>{RB(a+.002,y1+.002,zf-.018,b-.002,y2-.002,zf,MAT.shoe,.004);RB(a+.2,y2-.055,zf-.032,b-.2,y2-.043,zf-.018,MAT.metal,.004)});
+ const fl=new THREE.Group();fl.position.set((xm+x2)/2,.168,zf);fl.rotation.x=-.6;cur.add(fl);RB(-.296,0,-.018,.296,.418,0,MAT.shoe,.004,fl);RB(-.1,.36,-.032,.1,.372,-.018,MAT.metal,.004,fl);
+ shoe(8.32,.3,6.6,-.78,MAT.shoeW);shoe(8.43,.3,6.6,-.78,MAT.shoeW);shoe(8.56,.3,6.6,-.78,MAT.shoeB);shoe(8.66,.3,6.6,-.78,MAT.shoeB);
+ shadow=false;B(x1+.03,.144,zf+.03,x2-.03,.15,zf+.06,MAT.led);shadow=true;
+ cur=G.high;plate(8.15,1.68,6.74,.64,.94,.12,.008,MAT.metal,0,-1);plate(8.15,1.68,6.733,.6,.9,.1,.008,MAT.mirror,0,-1);cur=G.base}
+RB(8.47,.98,5.62,8.73,1.15,5.655,MAT.router,.01);[8.5,8.57,8.63,8.7].forEach(x=>RB(x,1.15,5.628,x+.014,1.32,5.642,MAT.router,.006));shadow=false;[8.55,8.58,8.61,8.64].forEach(x=>B(x,1.02,5.655,x+.008,1.026,5.6565,MAT.led));shadow=true;
+B(8.6,.38,5.62,8.625,.98,5.636,MAT.trim);RB(8.5,.27,5.62,8.68,.35,5.632,MAT.blackM,.004);
+cur=G.high;RB(7.42,1.62,5.62,8.28,1.72,5.645,MAT.wood,.005);[7.55,7.75,7.95,8.15].forEach(x=>{RB(x-.008,1.645,5.645,x+.008,1.69,5.71,MAT.metal,.006);sph(x,1.69,5.71,.012,MAT.metal)});RB(7.42,1.93,5.62,8.28,1.955,5.88,MAT.wood,.005);
+RB(8.875,1.4,6.66,8.9,1.6,6.72,MAT.router,.008);
+RB(3.45,1.2,5.62,3.97,1.86,5.65,MAT.woodD,.004);B(3.48,1.23,5.65,3.94,1.83,5.655,MAT.art2);
+B(3.6,2.47,6.28,8.75,2.5,6.32,MAT.black);B(6.78,2.47,6.97,6.82,2.5,9.1,MAT.black);
+[4.2,5.2,6.2,7.4,8.4].forEach(x=>{cyl(x,2.38,6.3,.028,.028,.09,MAT.black,16);cyl(x,2.375,6.3,.02,.02,.006,MAT.glow,16)});[7.6,8.6].forEach(z=>{cyl(6.8,2.38,z,.028,.028,.09,MAT.black,16);cyl(6.8,2.375,z,.02,.02,.006,MAT.glow,16)});cur=G.base;
+
+/* ---------- balcony as a storeroom: tall cabinet at the door, closed cabinets under the window, chest freezer with open shelves above ---------- */
+cur=G.tall;RB(3.4,.06,11.63,3.7,2.44,12.78,MAT.robe,.006);shadow=false;B(3.7,.08,12.203,3.703,2.42,12.207,MAT.woodD);shadow=true;RB(3.703,1.1,12.12,3.718,1.32,12.135,MAT.metal,.004);RB(3.703,1.1,12.275,3.718,1.32,12.29,MAT.metal,.004);cur=G.base;
+RB(5.5,.07,11.7,6.14,.92,12.72,MAT.freezer,.03);shadow=false;B(5.496,.83,11.73,5.5,.834,12.69,MAT.radL);shadow=true;RB(5.47,.79,12.05,5.5,.825,12.37,MAT.blackM,.008);RB(5.494,.14,12.52,5.5,.22,12.66,MAT.panelG,.004);B(5.493,.17,12.55,5.494,.18,12.58,MAT.led);
+{const x1=3.72,x2=5.46,zf=12.41,zb=12.79,w=(x2-x1)/4;B(x1+.02,.062,zf+.05,x2-.02,.14,zb-.01,MAT.cap);RB(x1,.14,zf,x2,.975,zb,MAT.robe,.004);
+ for(let i=0;i<4;i++){const a=x1+i*w;RB(a+.0015,.145,zf-.02,a+w-.0015,.97,zf,MAT.robe,.004);const xh=i%2?a+.045:a+w-.045;RB(xh-.006,.76,zf-.034,xh+.006,.93,zf-.02,MAT.metal,.004)}
+ RB(x1-.01,.975,zf-.02,x2+.01,1.015,zb,MAT.wood,.005);
+ [[3.8,.16,.14],[4.06,.12,.1],[4.95,.2,.22]].forEach(([x,w2,h])=>RB(x,1.015,12.5,x+w2,1.015+h,12.72,MAT.rug2,.015));}
+cur=G.high;for(let z=11.85;z<12.65;z+=.15)B(3.95,2.33,z,5.25,2.345,z+.015,MAT.trim);B(3.95,2.33,11.82,3.97,2.48,12.67,MAT.trim);B(5.23,2.33,11.82,5.25,2.48,12.67,MAT.trim);
+[1.65,2.0].forEach(y=>RB(5.89,y-.03,11.84,6.17,y,12.74,MAT.wood,.004));shadow=false;B(5.92,1.615,11.87,5.95,1.62,12.71,MAT.led);shadow=true;
+RB(5.93,1.65,11.92,6.15,1.82,12.22,MAT.rug2,.02);RB(5.93,1.65,12.3,6.15,1.82,12.62,MAT.rug2,.02);[11.95,12.09,12.23].forEach(z=>cyl(6.04,2.0,z,.05,.05,.15,MAT.ceramic,24));RB(5.93,2.0,12.34,6.15,2.2,12.66,MAT.robe,.01);
+RB(5.87,1.95,11.62,5.97,2.13,11.66,MAT.blackM,.006);sph(5.92,2.02,11.69,.05,MAT.glow);cur=G.base;
+
+/* ---------- lamps: one set per furniture set; metal parts take the palette's metal ---------- */
+const LAMPS=[0,1,2].map(()=>{const g=new THREE.Group();G.high.add(g);return g});
+function cord(x,z,y){B(x-.003,y,z-.003,x+.003,H,z+.003,MAT.blackM)}
+function cano(x,z,m,r=.06){cyl(x,H-.025,z,r,r,.025,m,28)}
+function ball(x,z,y,g,m){cord(x,z,y+.08);cyl(x,y+.06,z,.015,.015,.03,m,12);sph(x,y,z,.075,g)}
+function desk(x,z,m,sh){cyl(x,.77,z,.07,.08,.015,m,24);cyl(x,.785,z,.008,.008,.36,m,10);const s=new THREE.Mesh(new THREE.CylinderGeometry(.05,.1,.13,28,1,true),sh);s.position.set(x-.02,1.13,z);add(s);sph(x-.02,1.1,z,.03,MAT.glow)}
+function dome(x,z,y,R,m){const s=new THREE.Mesh(new THREE.SphereGeometry(R,40,16,0,Math.PI*2,0,Math.PI/2),m);s.position.set(x,y,z);add(s);cyl(x,y-.005,z,R*.6,R*.6,.006,MAT.glow,32);cord(x,z,y+R)}
+function rings(x,z){[[.3,2.3,0],[.22,2.21,.14],[.14,2.12,-.12]].forEach(([R,y,t])=>{torus(x,y,z,R,.016,MAT.metal,Math.PI/2+t);torus(x,y-.013,z,R,.008,MAT.glow,Math.PI/2+t)});cord(x,z,2.12);cano(x,z,MAT.metal)}
+function globesBar(x,z1,z2){B(x-.012,1.74,z1,x+.012,1.762,z2,MAT.metal);cord(x,z1+.05,1.76);cord(x,z2-.05,1.76);for(let i=0;i<3;i++){const z=z1+.12+i*(z2-z1-.24)/2;cyl(x,1.7,z,.018,.018,.04,MAT.metal,16);sph(x,1.6,z,.1,MAT.glow)}}
+function molecule(x,z){const y=2.28;sph(x,y,z,.035,MAT.metal);cord(x,z,y);for(let i=0;i<6;i++){const a=i*Math.PI/3,e=new THREE.Vector3(Math.cos(a)*.3,i%2?.08:-.08,Math.sin(a)*.3),len=e.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,len,8),MAT.metal);c.position.set(x+e.x/2,y+e.y/2,z+e.z/2);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),e.clone().normalize());add(c);sph(x+e.x,y+e.y,z+e.z,.07,MAT.glow)}}
+function lantern(x,z,R=.25,y=2.0){sph(x,y,z,R,MAT.paper);[-.64,-.24,.24,.64].forEach(k=>{const dy=k*R;torus(x,y+dy,z,Math.sqrt(R*R-dy*dy)+.002,.003,MAT.woodD)});cord(x,z,y+R-.01)}
+function flatRim(x,z,m){cyl(x,H-.05,z,.2,.2,.05,MAT.glow,48);torus(x,H-.05,z,.2,.01,m)}
+function pleat(x,z){const g=new THREE.CylinderGeometry(.27,.27,.3,96,1,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+.035*Math.cos(a*48);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();const m=new THREE.Mesh(g,MAT.paper);m.position.set(x,2.05,z);add(m);cyl(x,1.9,z,.25,.25,.004,MAT.glow,48);cord(x,z,2.2)}
+function opal(x,z,y,r){sph(x,y,z,r,MAT.glow);cyl(x,y+r-.025,z,.035,.035,.045,MAT.metal,20);cord(x,z,y+r+.02)}
+function drum(x,z,y,R){const s=new THREE.Mesh(new THREE.CylinderGeometry(R,R,R*.75,48,1,true),MAT.paper);s.position.set(x,y,z);add(s);cyl(x,y-R*.3,z,R*.7,R*.7,.006,MAT.glow,40);torus(x,y+R*.375,z,R,.006,MAT.metal);B(x-R,y+R*.37,z-.003,x+R,y+R*.38,z+.003,MAT.metal);cord(x,z,y+R*.375)}
+function classic(x,z,n=6,R=.32,y=1.98){cano(x,z,MAT.metal,.06);B(x-.007,y+.12,z-.007,x+.007,H-.02,z+.007,MAT.metal);sph(x,y+.1,z,.045,MAT.metal);cyl(x,y-.06,z,.03,.05,.16,MAT.metal,20);
+  for(let i=0;i<n;i++){const a=i*Math.PI*2/n,c=Math.cos(a),sn=Math.sin(a),cx=x+c*R,cz=z+sn*R;
+    const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(x+c*.03,y+.02,z+sn*.03),new THREE.Vector3(x+c*R*.5,y-.05,z+sn*R*.5),new THREE.Vector3(x+c*R*.9,y-.02,z+sn*R*.9),new THREE.Vector3(cx,y+.04,cz)]);add(new THREE.Mesh(new THREE.TubeGeometry(cv,20,.008,8,false),MAT.metal));
+    cyl(cx,y+.04,cz,.028,.016,.03,MAT.metal,14);cyl(cx,y+.07,cz,.011,.011,.06,MAT.glow,10);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,.12,28,1,true),MAT.paper);sh.position.set(cx,y+.16,cz);add(sh)}}
+function sconceN(z){RB(0,1.2,z-.04,.025,1.36,z+.04,MAT.metal,.008);RB(.025,1.265,z-.008,.17,1.282,z+.008,MAT.metal,.004);cyl(.18,1.28,z,.022,.014,.03,MAT.metal,14);cyl(.18,1.31,z,.011,.011,.05,MAT.glow,10);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.06,.09,.13,28,1,true),MAT.paper);sh.position.set(.18,1.39,z);add(sh)}
+cur=LAMPS[0];rings(1.55,8.4);globesBar(1.55,10.05,10.95);molecule(1.55,2.8);ball(.3,1.62,1.2,MAT.glow,MAT.metal);ball(.3,3.98,1.2,MAT.glow,MAT.metal);flatRim(4.77,9.2,MAT.metal);desk(6.12,10.15,MAT.metal,MAT.shade);flatRim(7.66,10.25,MAT.metal);opal(6.84,10.7,1.5,.125);
+cur=LAMPS[1];lantern(1.55,8.4,.32,1.95);dome(1.55,10.5,1.5,.22,MAT.paper);pleat(1.55,2.8);ball(.3,1.62,1.2,MAT.paper,MAT.woodD);ball(.3,3.98,1.2,MAT.paper,MAT.woodD);lantern(4.77,9.2);desk(6.12,10.15,MAT.woodD,MAT.paper);cyl(7.66,H-.07,10.25,.2,.22,.07,MAT.glow,48);dome(6.84,10.7,1.55,.16,MAT.paper);
+cur=LAMPS[2];classic(1.55,8.4,6,.34,1.95);drum(1.55,10.2,1.6,.14);drum(1.55,10.8,1.6,.14);classic(1.55,2.8,5,.3,2.0);sconceN(1.625);sconceN(3.975);drum(4.77,9.2,2.05,.25);desk(6.12,10.15,MAT.metal,MAT.paper);flatRim(7.66,10.25,MAT.metal);drum(6.84,10.7,1.55,.15);
+cur=G.base;
+
+/* ---------- sun, sky ---------- */
+const hemi=new THREE.HemisphereLight(0xfff6ea,0xb8a58e,.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0dc,2.1);sun.position.set(4.4+7,16,6.4+9);sun.target.position.set(4.4,0,6.4);scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:2,far:45});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0003;sun.shadow.normalBias=.025;sun.shadow.radius=3;
+
+/* ---------- soft ambient occlusion, rendered once the view settles ---------- */
+let composer=null;
+try{const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});composer=new EffectComposer(renderer,rt);composer.addPass(new RenderPass(scene,camera));
+  const ao=new GTAOPass(scene,camera,1,1);ao.updateGtaoMaterial({radius:.45,distanceExponent:1.6,thickness:1.2,scale:1.15,samples:16});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
+  ao.overrideVisibility=function(){const c=this._visibilityCache;this.scene.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||(o.isMesh&&!Array.isArray(o.material)&&o.material.transparent))o.visible=false})};
+  composer.addPass(ao);composer.addPass(new OutputPass())}catch(e){composer=null}
+
+/* ---------- views ---------- */
+const V={
+ overview:{top:{p:[13.6,15.2,20.2],t:[4.4,0,6.6],f:36}},
+ living:{top:{p:[4.6,9.0,12.8],t:[1.55,.3,8.5],f:40},eye:{p:[2.45,1.5,6.6],t:[.9,1.0,9.6],f:66}},
+ bedroom:{top:{p:[4.4,9.2,6.9],t:[1.55,.3,2.8],f:40},eye:{p:[2.3,1.5,4.5],t:[.45,.9,2.75],f:66}},
+ guest:{top:{p:[7.4,8.8,12.8],t:[4.77,.3,9.2],f:40},eye:{p:[6.05,1.55,7.8],t:[3.7,.75,9.55],f:72}},
+ kitchen:{top:{p:[9.8,7.4,13.2],t:[7.66,.4,10.25],f:40},eye:{p:[6.55,1.55,9.62],t:[7.9,.9,10.55],f:78}},
+ bath:{top:{p:[10.0,6.6,10.4],t:[8.08,.4,7.82],f:40},eye:{p:[7.45,1.6,7.47],t:[8.6,.8,8.3],f:76}},
+ hall:{top:{p:[8.6,8.6,1.6],t:[6.4,.3,6.5],f:40},eye:{p:[6.75,1.6,6.2],t:[8.9,.9,6.3],f:70}},
+ balcony:{top:{p:[6.6,6.8,15.4],t:[4.78,.4,12.2],f:40},eye:{p:[3.95,1.5,11.85],t:[6.0,.8,12.35],f:70}}
+};
+const PICK=[['bedroom',0,0,3.1,5.6],['living',0,5.72,3.1,11.32],['guest',3.22,7.07,6.32,11.32],['kitchen',6.42,9.19,8.9,11.32],['bath',7.27,6.82,8.9,8.82],['hall',3.22,5.62,8.9,6.97],['hall',6.42,6.97,7.19,9.19],['balcony',3.3,11.62,6.27,12.89]];
+const TAGS=[['bedroom','Спальня','17,4 м²',1.55,2.8],['living','Зал','17,4 м²',1.55,8.6],['guest','Гостевая','13,2 м²',4.77,9.35],['kitchen','Кухня','5,3 м²',7.66,10.3],['bath','Ванная','3,0 м²',8.08,7.75],['hall','Прихожая','9,2 м²',5.2,6.3],['balcony','Балкон','1,1 м²',4.78,12.25]].map(([id,n,a,x,z])=>{const el=document.createElement('button');el.type='button';el.className='tag';el.dataset.room=id;el.innerHTML=`${n}<small>${a}</small>`;tagBox.appendChild(el);return{el,x,z,id}});
+const pin=document.createElement('div');pin.className='tag pin';pin.innerHTML='Роутер<small>на стене у проводов</small>';tagBox.appendChild(pin);
+const v3=new THREE.Vector3();
+
+let dirty=true,anim=null,mode='top',low=false,hq=false,idleT=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setLow(on){if(on===low)return;low=on;const k=on?.42:1;G.wall.scale.y=k;G.tall.scale.y=k;G.high.visible=!on;G.ceil.visible=!on;renderer.shadowMap.needsUpdate=true;dirty=true}
+function setLimits(){controls.enabled=true;if(mode==='eye'){const dir=controls.target.clone().sub(camera.position).normalize();controls.target.copy(camera.position).addScaledVector(dir,.25);
+    controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=.55;controls.maxPolarAngle=2.45;controls.minDistance=.2;controls.maxDistance=.3;controls.enablePan=false;controls.enableZoom=false;controls.rotateSpeed=-.45}
+  else{controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=.12;controls.maxPolarAngle=1.36;controls.minDistance=3;controls.maxDistance=42;controls.enablePan=true;controls.enableZoom=true;controls.rotateSpeed=1}}
+function openLimits(){controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.minDistance=0;controls.maxDistance=Infinity}
+function applyView(instant){const s=window.APT,r=s.room;mode=r==='overview'?'top':s.view;const v=V[r][mode]||V[r].top;setLow(mode==='eye'?false:s.low);
+  G.ceil.children.forEach(m=>m.castShadow=mode==='eye');renderer.shadowMap.needsUpdate=true;bg();
+  openLimits();const p=new THREE.Vector3(...v.p),t=new THREE.Vector3(...v.t);
+  if(instant||reduce){camera.position.copy(p);controls.target.copy(t);camera.fov=v.f;camera.updateProjectionMatrix();setLimits();dirty=true;return}
+  controls.enabled=false;anim={p0:camera.position.clone(),p1:p,t0:controls.target.clone(),t1:t,f0:camera.fov,f1:v.f,s:performance.now(),d:1200}}
+function amb(){const n=window.APT.night,e=mode==='eye';hemi.intensity=n?.05:e?.55:.42;scene.environmentIntensity=n?.07:e?.5:.42;RECTS.forEach(r=>r.intensity=n||!e?0:DAYR)}
+function setNight(n){hemi.color.set(n?0x8a9cc8:0xfff6ea);sun.intensity=n?.12:2.1;sun.color.set(n?0x9db0e0:0xfff0dc);
+  LIGHTS.forEach(l=>l.intensity=n?l.userData.i:0);
+  MAT.glow.emissiveIntensity=n?3:.15;MAT.led.emissiveIntensity=n?2.4:.08;MAT.paper.emissiveIntensity=n?1.1:.05;MAT.smoke.emissiveIntensity=n?1.4:.05;
+  bg();renderer.shadowMap.needsUpdate=true;dirty=true}
+function bg(){const n=window.APT.night,sc=new THREE.Color().setStyle(getComputedStyle(stage).backgroundColor);amb();ground.material.emissive.set(n?'#2e3647':'#000');
+  if(n){scene.background=new THREE.Color('#2b3447');ground.material.color.set('#262d3a')}
+  else if(mode==='eye'){scene.background=SKY;ground.material.color.set('#a7ab9a')}
+  else{scene.background=sc;ground.material.color.copy(sc).lerp(new THREE.Color(0),.05)}dirty=true}
+function setVis(){const s=window.APT;TG.forEach(g=>{const u=g.userData;g.visible=(u.fs===undefined||u.fs===s.fs)&&(u.twin===undefined||u.twin===!!s.twin)});LAMPS.forEach((g,i)=>g.visible=i===s.fs);renderer.shadowMap.needsUpdate=true;dirty=true}
+function setFloor(o){floorMat.map=o?FL.oak:FL.grey;floorMat.needsUpdate=true;dirty=true}
+function setMap(m,on){const t=on?WOOD:null;if(m.map!==t){m.map=t;m.needsUpdate=true}}
+function applyVar(v){const c=(window.APT_VARS[v]||window.APT_VARS[0]).c;
+  ['wall','kWall','accL','accB','accG','wood','woodD','leg','ctop','robe','shoe','kLow','kUp','sofa','head','headG','bedding','throw','p1','p2','p3','rug','rug2','curt','curtB','zel','bathW','bathS','bathF','art1','art2'].forEach(k=>MAT[k].color.set(c[k]));
+  MAT.balcF.color.set(c.wood);MAT.slat.color.set(c.wood);MAT.metal.color.set(c.metal);MAT.metal.roughness=c.metalR;MAT.metal.metalness=c.metalM;MAT.sofa.sheen=c.sheen;MAT.head.sheen=c.sheen;
+  setMap(MAT.ctop,c.ctopW);setMap(MAT.kUp,c.kUpW);setMap(MAT.shoe,c.shoeW);setMap(MAT.robe,c.robeW);
+  renderer.shadowMap.needsUpdate=true;dirty=true}
+addEventListener('apt',e=>{const d=e.detail;if('room' in d||'view' in d)applyView(false);if('low' in d&&mode!=='eye')setLow(d.low);if('night' in d)setNight(d.night);if('oak' in d)setFloor(d.oak);if('v' in d)applyVar(d.v);if('twin' in d||'fs' in d)setVis()});
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+controls.addEventListener('change',()=>{dirty=true});
+controls.addEventListener('end',()=>{if(mode==='top'){const t=controls.target;t.x=Math.max(-1,Math.min(10,t.x));t.z=Math.max(-1,Math.min(13.5,t.z));t.y=Math.max(0,Math.min(2,t.y))}});
+renderer.domElement.addEventListener('wheel',e=>{if(mode!=='eye'||anim)return;e.preventDefault();camera.fov=Math.max(36,Math.min(84,camera.fov+e.deltaY*.04));camera.updateProjectionMatrix();dirty=true},{passive:false});
+renderer.domElement.addEventListener('dblclick',e=>{if(mode==='eye')return;const r=renderer.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,camera);const p=new THREE.Vector3();if(!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;const hit=PICK.find(([,a,b,c,d])=>p.x>=a&&p.x<=c&&p.z>=b&&p.z<=d);if(hit)window.aptGo(hit[0])});
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);if(composer)composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+function place(el,x,y,z,show){if(!show){el.style.display='none';return}v3.set(x,y,z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){el.style.display='none';return}el.style.display='';el.style.transform=`translate(${(v3.x*.5+.5)*stage.clientWidth}px,${(-v3.y*.5+.5)*stage.clientHeight}px) translate(-50%,-100%)`}
+function labels(){const s=window.APT,ov=s.room==='overview';TAGS.forEach(t=>place(t.el,t.x,low?1.35:2.7,t.z,ov));place(pin,8.6,1.42,5.7,s.room==='hall')}
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function loop(now){requestAnimationFrame(loop);
+  if(anim){const k=Math.min(1,(now-anim.s)/anim.d),e=ease(k);camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);camera.fov=anim.f0+(anim.f1-anim.f0)*e;camera.updateProjectionMatrix();dirty=true;if(k>=1){anim=null;setLimits()}}
+  if(controls.update())dirty=true;
+  if(dirty){dirty=false;hq=false;idleT=now;renderer.render(scene,camera);labels();return}
+  if(!hq&&composer&&now-idleT>180){hq=true;try{composer.render()}catch(e){composer=null;renderer.render(scene,camera)}}}
+applyVar(window.APT.v);setVis();setFloor(window.APT.oak);setNight(window.APT.night);applyView(true);
+renderer.shadowMap.needsUpdate=true;
+requestAnimationFrame(loop);
+window.APT3D=true;loadEl.remove();
+}
+</script>
+</body>
+</html>
